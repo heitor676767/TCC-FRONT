@@ -797,11 +797,30 @@ namespace tccapp.ViewModels
                 string token = Preferences.Get("UsuarioToken", string.Empty);
                 var passeioService = new PasseioService(token);
 
-                decimal valor = _duracaoMinutos * 1.0m;
-                await passeioService.FinalizarAsync(IdPasseio, valor);
+                const decimal precoPorMinuto = 0.80m;
+                double duracaoContratada = Math.Max(1, _duracaoMinutos);
+                double minimoMinutos = duracaoContratada / 3.0;
+
+                DateTime inicio = _dataInicio ?? DateTime.Now;
+                double minutosDecorridos = Math.Max(0, (DateTime.Now - inicio).TotalMinutes);
+                double minutosCobraveis = Math.Min(minutosDecorridos, duracaoContratada);
+
+                bool cumpriuTempo = minutosCobraveis >= minimoMinutos;
+                bool cumpriuDistancia = _distanciaAcumuladaKm >= 0.5;
+
+                decimal valorCobrado = (cumpriuTempo && cumpriuDistancia)
+                    ? Math.Round((decimal)minutosCobraveis * precoPorMinuto, 2)
+                    : 0.00m;
+
+                await passeioService.FinalizarAsync(IdPasseio, valorCobrado, _distanciaAcumuladaKm, "Cartao");
 
                 _timerContador.Stop();
-                await Shell.Current.DisplayAlertAsync("Finalizado!", "Passeio encerrado com sucesso.", "OK");
+
+                string resumo = valorCobrado > 0
+                    ? $"Passeio encerrado! Valor simulado cobrado: R$ {valorCobrado:F2} ({minutosCobraveis:F1} min • {_distanciaAcumuladaKm:F2} km)."
+                    : "Passeio encerrado! Sem cobrança (exige pelo menos 1/3 do tempo e 500m percorridos).";
+
+                await Shell.Current.DisplayAlertAsync("Finalizado!", resumo, "OK");
                 await VoltarParaHomeAsync();
             }
             catch (Exception ex)

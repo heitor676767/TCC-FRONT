@@ -63,10 +63,16 @@ namespace tccapp.Services.Passeios
             return await _request.PutAsync<object, string>($"{apiUrlBase}/{idPasseio}/Iniciar", new { }, _token);
         }
 
-        public async Task<string> FinalizarAsync(int idPasseio, decimal valor)
+        public async Task<string> FinalizarAsync(int idPasseio, decimal valor, double distanciaKm = 0, string metodoPagamento = "Cartao")
         {
-            string valorFormatado = valor.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            return await _request.PutAsync<object, string>($"{apiUrlBase}/{idPasseio}/Finalizar?valor={valorFormatado}", new { }, _token);
+            string valorStr = valor.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string distStr = distanciaKm.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string metodoEncoded = Uri.EscapeDataString(metodoPagamento);
+
+            return await _request.PutAsync<object, string>(
+                $"{apiUrlBase}/{idPasseio}/Finalizar?valor={valorStr}&distanciaKm={distStr}&metodoPagamento={metodoEncoded}",
+                new { },
+                _token);
         }
         public async Task<string> CancelarAsync(int idPasseio)
         {

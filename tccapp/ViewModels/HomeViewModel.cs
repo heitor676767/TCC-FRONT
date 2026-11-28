@@ -470,11 +470,54 @@ namespace tccapp.ViewModels
                     _ => 30
                 };
 
+                var cartoesService = new tccapp.Services.Carteiras.CartoesService(token);
+                var cartoes = await cartoesService.ListarCartoesAsync();
+
+                if (cartoes == null || !cartoes.Any())
+                {
+                    await Shell.Current.DisplayAlertAsync(
+                        "Cadastre um cartão",
+                        "Cadastre um cartão na sua conta antes de solicitar um passeio.",
+                        "Ok");
+                    return;
+                }
+
+                string[] opcoesCartao = cartoes
+                    .Select(c => $"{c.Bandeira} •••• {c.UltimosDigitos} ({c.Tipo})")
+                    .ToArray();
+
+                string escolhaCartao = await Shell.Current.DisplayActionSheetAsync(
+                    "Selecione o cartão para pagamento",
+                    "Cancelar",
+                    null,
+                    opcoesCartao);
+
+                if (string.IsNullOrEmpty(escolhaCartao) || escolhaCartao == "Cancelar")
+                    return;
+
+                var cartaoEscolhido = cartoes[Array.IndexOf(opcoesCartao, escolhaCartao)];
+                decimal estimativaMaxima = duracaoMinutos * 0.80m;
+
+                bool confirmarCobrança = await Shell.Current.DisplayAlertAsync(
+                    "Estimativa do passeio",
+                    $"Cartão: {cartaoEscolhido.Bandeira} •••• {cartaoEscolhido.UltimosDigitos}\n" +
+                    $"Valor por minuto: R$ 0,80\n" +
+                    $"Estimativa máxima ({duracaoMinutos} min): R$ {estimativaMaxima:F2}\n\n" +
+                    "A cobrança ocorre após a entrega do pet (mínimo de 1/3 do tempo e 500m percorridos).",
+                    "Confirmar pedido",
+                    "Cancelar");
+
+                if (!confirmarCobrança)
+                    return;
+
+                Preferences.Set($"CartaoPasseio_{petSelecionado.Rga}", $"{cartaoEscolhido.Bandeira} •••• {cartaoEscolhido.UltimosDigitos}");
+
                 if (_minhaLatitude == null || _minhaLongitude == null)
                 {
                     await Shell.Current.DisplayAlertAsync("Localização", "Aguarde a localização carregar e tente de novo.", "Ok");
                     return;
                 }
+
 
                 // 3 tenta pegar o cep e numero atuas do dono ppara o petwalker ver o cara no mapa, pelo geocoding, mt foda, transforma latitude e longitude em CEP
                 string cepAtual = string.Empty;
