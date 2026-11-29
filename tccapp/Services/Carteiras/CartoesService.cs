@@ -9,7 +9,7 @@ namespace tccapp.Services.Carteiras
     public class CartoesService:Request
     {
         private readonly Request _request;
-        private const string apiUrlBase = "https://api-tcc-eucbhub2chhgemgy.brazilsouth-01.azurewebsites.net/Cartoes";
+        private const string apiUrlBase = ApiConfig.BaseUrl + "/Cartoes";
         private readonly string _token;
 
         public CartoesService(string token)

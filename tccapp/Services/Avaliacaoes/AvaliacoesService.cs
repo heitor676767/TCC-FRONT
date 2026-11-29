@@ -12,7 +12,7 @@ namespace tccapp.Services.Avaliacaoes
         public class AvaliacaoService : Request
         {
             private readonly Request _request;
-            private const string ApiUrlBase = "https://api-tcc-eucbhub2chhgemgy.brazilsouth-01.azurewebsites.net/Avaliacao";
+            private const string ApiUrlBase = ApiConfig.BaseUrl + "/Avaliacao";
             private string _token;
 
             public AvaliacaoService(string token)

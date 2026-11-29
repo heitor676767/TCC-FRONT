@@ -14,6 +14,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Timers;
 using tccapp.Models;
+using tccapp.Services;
 using tccapp.Services.Avaliacaoes;
 using tccapp.Services.Avaliacaoes.tccapp.Services.Avaliacoes;
 using tccapp.Services.Passeios;
@@ -57,6 +58,10 @@ namespace tccapp.ViewModels
         private List<(double Lon, double Lat)> _pontosRotaRestante = new();
 
         private readonly Timer _timerContador;
+
+        // Preço e mínimos de cobrança. Os valores reais vêm da API (GET /Passeio/Regras);
+        // estes são só o padrão caso a API não responda.
+        private RegrasCobrancaDto _regras = new RegrasCobrancaDto();
         private int _ticksDesdeUltimaBusca;
         private const int IntervaloBuscaSegundos = 4;
         private int _idPetwalker;
@@ -180,6 +185,8 @@ namespace tccapp.ViewModels
                 var passeioService = new PasseioService(token);
                 PasseioDto passeio = await passeioService.GetPorIdAsync(IdPasseio);
 
+                _ = CarregarRegrasAsync(passeioService);
+
                 PetwalkerCpf = passeio.PetwalkerCpf;
                 _duracaoMinutos = passeio.Duracao;
                 _dataInicio = NormalizarDataInicio(passeio.DataInicio);
@@ -225,6 +232,19 @@ namespace tccapp.ViewModels
             finally
             {
                 Carregando = false;
+            }
+        }
+
+        private async Task CarregarRegrasAsync(PasseioService passeioService)
+        {
+            try
+            {
+                _regras = await passeioService.GetRegrasAsync() ?? _regras;
+            }
+            catch (Exception ex)
+            {
+                // Sem as regras do servidor, segue com o padrão do app
+                Diagnostico.Log(ex, "Regras de cobrança");
             }
         }
 
@@ -339,7 +359,11 @@ namespace tccapp.ViewModels
 
                 await AtualizarPosicoesERotaAsync();
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Diagnostico.Log(ex, "Sincronizar status do passeio");
+                Diagnostico.AvisarSemConexaoSeNecessario(ex);
+            }
         }
 
         private async Task AtualizarPosicoesERotaAsync()
@@ -364,7 +388,10 @@ namespace tccapp.ViewModels
                         await walkerService.AtualizarLocalizacaoAsync((decimal)latWalker, (decimal)lngWalker);
                     }
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Diagnostico.Log(ex, "GPS do petwalker");
+                }
             }
 
             if (latWalker == null || lngWalker == null)
@@ -379,7 +406,10 @@ namespace tccapp.ViewModels
                         lngWalker = (double)perfil.Longitude.Value;
                     }
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Diagnostico.Log(ex, "Posição do petwalker");
+                }
             }
 
             if (latWalker == null || lngWalker == null)
@@ -570,7 +600,10 @@ namespace tccapp.ViewModels
                         return;
                     }
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Diagnostico.Log(ex, $"Rota OSRM ({url})");
+                }
             }
 
             if (atualizarTempo)
@@ -697,7 +730,10 @@ namespace tccapp.ViewModels
 
                 await AtualizarPosicoesERotaAsync();
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Diagnostico.Log(ex, "Aviso de retorno ao dono");
+            }
         }
 
         [RelayCommand]
@@ -816,9 +852,9 @@ namespace tccapp.ViewModels
                 string token = Preferences.Get("UsuarioToken", string.Empty);
                 var passeioService = new PasseioService(token);
 
-                const decimal precoPorMinuto = 0.80m;
+                decimal precoPorMinuto = _regras.PrecoPorMinuto;
                 double duracaoContratada = Math.Max(1, _duracaoMinutos);
-                double minimoMinutos = duracaoContratada / 3.0;
+                double minimoMinutos = duracaoContratada * _regras.FracaoTempoMinimo;
 
                 // Normaliza _dataInicio para Local antes de subtrair de DateTime.Now
                 DateTime agora = DateTime.Now;
@@ -832,7 +868,7 @@ namespace tccapp.ViewModels
                 double minutosCobraveis = Math.Min(minutosDecorridos, duracaoContratada);
 
                 bool cumpriuTempo = minutosCobraveis >= minimoMinutos;
-                bool cumpriuDistancia = _distanciaAcumuladaKm >= 0.5;
+                bool cumpriuDistancia = _distanciaAcumuladaKm >= _regras.DistanciaMinimaKm;
 
                 decimal valorCobrado = (cumpriuTempo && cumpriuDistancia)
                     ? Math.Round((decimal)minutosCobraveis * precoPorMinuto, 2)
@@ -844,7 +880,7 @@ namespace tccapp.ViewModels
 
                 string resumo = valorCobrado > 0
                     ? $"Passeio encerrado! Valor simulado cobrado: R$ {valorCobrado:F2} ({minutosCobraveis:F1} min • {_distanciaAcumuladaKm:F2} km)."
-                    : $"Passeio encerrado! Sem cobrança ({minutosDecorridos:F1} min de {minimoMinutos:F1} min mínimos • {_distanciaAcumuladaKm:F2} km de 0,50 km mínimos).";
+                    : $"Passeio encerrado! Sem cobrança ({minutosDecorridos:F1} min de {minimoMinutos:F1} min mínimos • {_distanciaAcumuladaKm:F2} km de {_regras.DistanciaMinimaKm:F2} km mínimos).";
 
                 await Shell.Current.DisplayAlertAsync("Finalizado!", resumo, "OK");
 

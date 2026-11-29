@@ -9,7 +9,7 @@ namespace tccapp.Services.Sessoes
     public class SessoesService : Request 
     {
         private readonly Request _request;
-        private const string apiUrlBase = "https://api-tcc-eucbhub2chhgemgy.brazilsouth-01.azurewebsites.net/Sessoes";
+        private const string apiUrlBase = ApiConfig.BaseUrl + "/Sessoes";
         private readonly string _token;
 
         public SessoesService(string token)

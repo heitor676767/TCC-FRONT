@@ -5,7 +5,7 @@ namespace tccapp.Services.Passeios
     public class PasseioService : Request
     {
         private readonly Request _request;
-        private const string apiUrlBase = "https://api-tcc-eucbhub2chhgemgy.brazilsouth-01.azurewebsites.net/Passeio";
+        private const string apiUrlBase = ApiConfig.BaseUrl + "/Passeio";
         private readonly string _token;
 
         public PasseioService(string token)
@@ -41,6 +41,12 @@ namespace tccapp.Services.Passeios
         public async Task<List<PasseioDto>> GetMeusAsync()
         {
             return await _request.GetAsync<List<PasseioDto>>(apiUrlBase + "/Meus", _token);
+        }
+
+        // Preço por minuto e mínimos de distância/tempo, vindos da API (fonte única das regras).
+        public async Task<RegrasCobrancaDto> GetRegrasAsync()
+        {
+            return await _request.GetAsync<RegrasCobrancaDto>(apiUrlBase + "/Regras", _token);
         }
 
         public async Task<PasseioDto> GetPorIdAsync(int idPasseio)

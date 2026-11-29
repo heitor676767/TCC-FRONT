@@ -7,6 +7,7 @@ using Mapsui.Styles;
 using Mapsui.Tiling;
 
 using tccapp.Models;
+using tccapp.Services;
 using tccapp.Services.Passeios;
 using tccapp.Services.Petwalkers;
 
@@ -78,7 +79,11 @@ namespace tccapp.ViewModels
                 else
                     PararMonitoramento();
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Diagnostico.Log(ex, "Carregar disponibilidade");
+                Diagnostico.AvisarSemConexaoSeNecessario(ex);
+            }
         }
 
         private void AtualizarPosicaoNoMapa(Location location, bool centralizar)
@@ -149,7 +154,12 @@ namespace tccapp.ViewModels
                                 });
                             }
                         }
-                        catch { /* tenta no próximo ciclo */ }
+                        catch (Exception ex)
+                        {
+                            // tenta no próximo ciclo
+                            Diagnostico.Log(ex, "Polling de solicitações");
+                            Diagnostico.AvisarSemConexaoSeNecessario(ex);
+                        }
 
                         // 2. Atualiza GPS do petwalker e o pino azul no mapa a cada ~30 segundos
                         if (contadorCiclos % 5 == 0)
@@ -163,7 +173,10 @@ namespace tccapp.ViewModels
                                     await walkerService.AtualizarLocalizacaoAsync((decimal)loc.Latitude, (decimal)loc.Longitude);
                                 }
                             }
-                            catch { }
+                            catch (Exception ex)
+                            {
+                                Diagnostico.Log(ex, "Enviar GPS do petwalker");
+                            }
                         }
                     }
                 }
@@ -188,7 +201,10 @@ namespace tccapp.ViewModels
                 if (p != null && !string.IsNullOrWhiteSpace(p.Thoroughfare))
                     return $"{p.Thoroughfare}, {p.SubThoroughfare} - {p.SubLocality}".TrimEnd(',', ' ', '-');
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Diagnostico.Log(ex, "Geocoding do endereço");
+            }
 
             return $"Lat: {passeio.Localizacao.Latitude:F4}, Lng: {passeio.Localizacao.Longitude:F4}";
         }
@@ -256,7 +272,11 @@ namespace tccapp.ViewModels
                     await Shell.Current.GoToAsync("//HomeViewPetWalker");
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Diagnostico.Log(ex, "Verificar passeio ativo");
+                Diagnostico.AvisarSemConexaoSeNecessario(ex);
+            }
         }
 
         [RelayCommand]

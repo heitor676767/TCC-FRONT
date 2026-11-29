@@ -13,6 +13,9 @@ namespace tccapp
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
+            // Acorda a API e o banco (Azure) enquanto o usuário ainda está na tela inicial.
+            _ = global::tccapp.Services.Request.AquecerServidorAsync();
+
             return new Window(new AppShell());
         }
     }

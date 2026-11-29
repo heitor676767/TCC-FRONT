@@ -6,7 +6,7 @@ namespace tccapp.Services.Petwalkers
     public class PetwalkerService : Request
     {
         private readonly Request _request;
-        private const string apiUrlBase = "https://api-tcc-eucbhub2chhgemgy.brazilsouth-01.azurewebsites.net/Petwalker";
+        private const string apiUrlBase = ApiConfig.BaseUrl + "/Petwalker";
         private readonly string _token;
 
         public PetwalkerService(string token)

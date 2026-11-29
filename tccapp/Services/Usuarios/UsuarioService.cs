@@ -11,7 +11,7 @@ namespace tccapp.Services.Usuarios
     public class UsuarioService : Request
     {
         private readonly Request _request;
-        private const string apiUrlBase = "https://api-tcc-eucbhub2chhgemgy.brazilsouth-01.azurewebsites.net/Usuarios";
+        private const string apiUrlBase = ApiConfig.BaseUrl + "/Usuarios";
 
         public UsuarioService()
         {
@@ -77,7 +77,7 @@ namespace tccapp.Services.Usuarios
 
         public async Task<double> ObterNotaUsuarioAsync(string cpf, string token)
         {
-            string url = $"https://api-tcc-eucbhub2chhgemgy.brazilsouth-01.azurewebsites.net/Avaliacao/MediaUsuario/{cpf}";
+            string url = $"{ApiConfig.BaseUrl}/Avaliacao/MediaUsuario/{cpf}";
             return await _request.GetAsync<double>(url, token);
         }
     }

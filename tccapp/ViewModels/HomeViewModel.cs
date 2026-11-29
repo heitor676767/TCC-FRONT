@@ -12,6 +12,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using tccapp.Models;
+using tccapp.Services;
 using tccapp.Services.Passeios;
 using tccapp.Services.Pets;
 using tccapp.Services.Petshops;
@@ -192,9 +193,10 @@ namespace tccapp.ViewModels
                         ?? await Geolocation.Default.GetLocationAsync(
                             new GeolocationRequest(GeolocationAccuracy.Best, TimeSpan.FromSeconds(5)));
                 }
-                catch
+                catch (Exception ex)
                 {
                     // PC desktop sem GPS/Wi-Fi: ignora a falha de hardware e usa o fallback abaixo
+                    Diagnostico.Log(ex, "Localização do dono");
                 }
 
                 if (localizacao == null)
@@ -273,10 +275,11 @@ namespace tccapp.ViewModels
                 var petwalkerService = new PetwalkerService(token);
                 await petwalkerService.AtualizarLocalizacaoAsync((decimal)lat, (decimal)lng);
             }
-            catch
+            catch (Exception ex)
             {
                 // Silencioso de propósito: isso não pode travar a tela de quem é só Dono,
                 // nem incomodar o petwalker toda vez que abre o app por causa de rede instável.
+                Diagnostico.Log(ex, "Atualizar localização do petwalker");
             }
         }
 
@@ -344,7 +347,11 @@ namespace tccapp.ViewModels
                                 });
                             }
                         }
-                        catch { }
+                        catch (Exception ex)
+                        {
+                            Diagnostico.Log(ex, "Polling passeio ativo");
+                            Diagnostico.AvisarSemConexaoSeNecessario(ex);
+                        }
 
                         if (_minhaLatitude == null || _minhaLongitude == null)
                             continue;
@@ -370,6 +377,7 @@ namespace tccapp.ViewModels
                         catch (Exception ex)
                         {
                             System.Diagnostics.Debug.WriteLine($"Atualização petwalkers: {ex.Message}");
+                            Diagnostico.AvisarSemConexaoSeNecessario(ex);
                         }
                     }
                 }
@@ -407,7 +415,11 @@ namespace tccapp.ViewModels
                     await Shell.Current.GoToAsync("Home");
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Diagnostico.Log(ex, "Ir para passeio ativo");
+                Diagnostico.AvisarSemConexaoSeNecessario(ex);
+            }
         }
 
         [RelayCommand]
@@ -534,7 +546,11 @@ namespace tccapp.ViewModels
                             : string.Empty;
                     }
                 }
-                catch { /* segue mesmo sem geocoding */ }
+                catch (Exception ex)
+                {
+                    // segue mesmo sem geocoding
+                    Diagnostico.Log(ex, "Geocoding do pedido");
+                }
 
                 var passeioService = new PasseioService(token);
                 await passeioService.SolicitarAsync(

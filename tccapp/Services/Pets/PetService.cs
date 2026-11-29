@@ -6,7 +6,7 @@ namespace tccapp.Services.Pets
     public class PetService : Request
     {
         private readonly Request _request;
-        private const string apiUrlBase = "https://api-tcc-eucbhub2chhgemgy.brazilsouth-01.azurewebsites.net/Pet";
+        private const string apiUrlBase = ApiConfig.BaseUrl + "/Pet";
         private readonly string _token;
 
         public PetService(string token)
