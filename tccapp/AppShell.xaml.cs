@@ -17,6 +17,7 @@
             Routing.RegisterRoute("HomePetwalker", typeof(Telas.Home.HomeViewPetWalker));
             Routing.RegisterRoute("Aparelhos", typeof(Telas.Informacoes.AparelhosConta.AparelhosView));
             Routing.RegisterRoute("Cartoes", typeof(Telas.Informacoes.CartoesConta.CartoesView));
+            Routing.RegisterRoute("Historico", typeof(tccapp.Telas.Informacoes.HistoricoView));
         }
     }
 }
