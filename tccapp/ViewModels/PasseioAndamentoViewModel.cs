@@ -311,7 +311,7 @@ namespace tccapp.ViewModels
                 {
                     _timerContador.Stop();
 
-                    if (passeio.StatusPass == "Finalizado" && !_ehPetwalker)
+                    if (passeio.StatusPass == "Finalizado")
                     {
                         ExibirModalAvaliacao = true;
                         return;
