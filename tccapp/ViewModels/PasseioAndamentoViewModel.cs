@@ -310,6 +310,13 @@ namespace tccapp.ViewModels
                 if (passeio.StatusPass == "Finalizado" || passeio.StatusPass == "Cancelado")
                 {
                     _timerContador.Stop();
+
+                    if (passeio.StatusPass == "Finalizado" && !_ehPetwalker)
+                    {
+                        ExibirModalAvaliacao = true;
+                        return;
+                    }
+
                     string titulo = passeio.StatusPass == "Cancelado" ? "Corrida cancelada" : "Passeio encerrado";
                     await Shell.Current.DisplayAlertAsync(titulo, $"O passeio foi {passeio.StatusPass.ToLower()}.", "OK");
                     await VoltarParaHomeAsync();
