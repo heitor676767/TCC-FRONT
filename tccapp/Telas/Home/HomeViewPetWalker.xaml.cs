@@ -13,6 +13,14 @@ public partial class HomeViewPetWalker : ContentPage
         viewModel = new HomeViewPetwalkerModel();
 		BindingContext = viewModel;
     }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await viewModel.IniciarMapaAsync();
+        await viewModel.VerificarPasseioAtivoAsync();
+    }
+
     private async void SwitchDisponibilidade_Toggled(object sender, ToggledEventArgs e)
     {
         await viewModel.AlterarDisponibilidadeAsync(e.Value);

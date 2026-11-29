@@ -53,7 +53,7 @@
                                 <TapGestureRecognizer Command="{Binding DadosCommand}"/>
                             </Border.GestureRecognizers>
                         </Border>
-
+                        <!--
                         <Border HeightRequest="50" HorizontalOptions="Fill"
                                 Stroke="Transparent" StrokeShape="10" BackgroundColor="#FFFFFF">
                             <Label Text="Gerenciar Assinaturas" FontAttributes="Bold"
@@ -65,6 +65,7 @@
                             <Label Text="Editar Configurações" FontAttributes="Bold"
                                    VerticalOptions="Center" Padding="10,0,0,0" />
                         </Border>
+                        -->
                     </VerticalStackLayout>
                 </Border>
                 <Border BackgroundColor="#2B3033"
@@ -88,10 +89,11 @@
                             </Border.GestureRecognizers>
                         </Border>
 
-                        <Border HeightRequest="50" HorizontalOptions="Fill"
-                                Stroke="Transparent" StrokeShape="10" BackgroundColor="#FFFFFF">
-                            <Label Text="Carteira" FontAttributes="Bold"
-                                   VerticalOptions="Center" Padding="10,0,0,0" />
+                        <Border IsVisible="{Binding EhDono}"
+                            HeightRequest="50" HorizontalOptions="Fill"
+                            Stroke="Transparent" StrokeShape="10" BackgroundColor="#FFFFFF">
+                                            <Label Text="Carteira" FontAttributes="Bold"
+                               VerticalOptions="Center" Padding="10,0,0,0" />   
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding CartoesCommand}"/>
                             </Border.GestureRecognizers>
@@ -124,36 +126,49 @@
                 HorizontalOptions="Center"
                 VerticalOptions="End">
 
-            <Grid ColumnDefinitions="*, *, *, *, *" Padding="15,0">
-                <Image Grid.Column="0" Source="generic_avatar1.png" WidthRequest="32" HeightRequest="32"
-                       HorizontalOptions="Center" VerticalOptions="Center">
+            <FlexLayout JustifyContent="SpaceAround"
+            AlignItems="Center"
+            Padding="10,0">
+
+                <Image Source="generic_avatar1.png"
+           WidthRequest="32"
+           HeightRequest="32">
                     <Image.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding InfoContaCommand}" />
                     </Image.GestureRecognizers>
                 </Image>
 
-                <Image Grid.Column="1" Source="pet.png" WidthRequest="32" HeightRequest="32"
-                       HorizontalOptions="Center" VerticalOptions="Center">
+                <Image Source="pet.png"
+           WidthRequest="32"
+           HeightRequest="32"
+           IsVisible="{Binding EhDono}">
                     <Image.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding CadastroPetCommand}" />
                     </Image.GestureRecognizers>
                 </Image>
 
-                <Image Grid.Column="2" Source="logo.png" WidthRequest="45" HeightRequest="45"
-                       HorizontalOptions="Center" VerticalOptions="Center">
+                <Image Source="logo.png"
+           WidthRequest="45"
+           HeightRequest="45">
                     <Image.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding HomeCommand}" />
                     </Image.GestureRecognizers>
                 </Image>
 
-                <Image Grid.Column="3" Source="relogio.png" WidthRequest="30" HeightRequest="30" HorizontalOptions="Center">
+                <Image Source="relogio.png"
+           WidthRequest="30"
+           HeightRequest="30">
                     <Image.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding HistoricoCommand}" />
                     </Image.GestureRecognizers>
                 </Image>
-                <Image Grid.Column="4" Source="menu_hamburguer.png" WidthRequest="32" HeightRequest="32"
-                       HorizontalOptions="Center" VerticalOptions="Center" />
-            </Grid>
+
+                <Image Source="menu_hamburguer.png"
+           WidthRequest="32"
+           HeightRequest="32"
+           IsVisible="{Binding EhDono}" />
+
+            </FlexLayout>
         </Border>
 
         <!-- Avatar (não rouba toques do scroll) -->
@@ -175,7 +190,7 @@
                                InputTransparent="True"
                                CascadeInputTransparent="True">
             <Image Source="star.png" WidthRequest="33" HeightRequest="33" />
-            <Label Text="6.7"
+            <Label Text="{Binding NotaMedia}"
                    FontAttributes="Bold"
                    FontSize="20"
                    VerticalOptions="Center" />

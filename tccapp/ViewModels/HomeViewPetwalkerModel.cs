@@ -1,6 +1,11 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Maui.Devices.Sensors;
+using Mapsui;
+using Mapsui.Layers;
+using Mapsui.Projections;
+using Mapsui.Styles;
+using Mapsui.Tiling;
+
 using tccapp.Models;
 using tccapp.Services.Passeios;
 using tccapp.Services.Petwalkers;
@@ -9,6 +14,9 @@ namespace tccapp.ViewModels
 {
     public partial class HomeViewPetwalkerModel : ObservableObject
     {
+        public Mapsui.Map Map { get; }
+        private readonly MemoryLayer _localizacaoLayer;
+
         [ObservableProperty] private bool disponivel;
         [ObservableProperty] private bool carregando;
 
@@ -19,6 +27,50 @@ namespace tccapp.ViewModels
 
         private CancellationTokenSource? _envioCts;
         private int _ultimoIdNotificado = 0;
+
+        public HomeViewPetwalkerModel()
+        {
+            Map = new Mapsui.Map();
+            Map.Layers.Add(OpenStreetMap.CreateTileLayer("TCCApp"));
+            Map.Widgets.Clear();
+
+            _localizacaoLayer = new MemoryLayer
+            {
+                Name = "MinhaLocalizacao",
+                Features = new List<IFeature>(),
+                Style = new SymbolStyle
+                {
+                    SymbolScale = 0.8,
+                    Fill = new Mapsui.Styles.Brush(Mapsui.Styles.Color.FromArgb(255, 43, 108, 176)),
+                    Outline = new Mapsui.Styles.Pen(Mapsui.Styles.Color.White, 2)
+                }
+            };
+            Map.Layers.Add(_localizacaoLayer);
+
+            var (x, y) = SphericalMercator.FromLonLat(-46.5048505, -23.5143556);
+            Map.Navigator.CenterOnAndZoomTo(new MPoint(x, y), 8);
+        }
+
+        public async Task IniciarMapaAsync()
+        {
+            var loc = await ObterLocalizacaoAsync() ?? new Location(-23.5143556, -46.5048505);
+            AtualizarPosicaoNoMapa(loc, centralizar: true);
+        }
+
+        private void AtualizarPosicaoNoMapa(Location location, bool centralizar)
+        {
+            var (x, y) = SphericalMercator.FromLonLat(location.Longitude, location.Latitude);
+            var ponto = new MPoint(x, y);
+
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                _localizacaoLayer.Features = new List<IFeature> { new PointFeature(ponto) };
+                _localizacaoLayer.DataHasChanged();
+
+                if (centralizar)
+                    Map.Navigator.CenterOnAndZoomTo(ponto, 8);
+            });
+        }
 
         private void IniciarMonitoramento(PetwalkerService walkerService, string token)
         {
@@ -53,7 +105,6 @@ namespace tccapp.ViewModels
                                     TextoLocalizacao = localFormatado;
                                     TemSolicitacaoPendente = true;
 
-                                    // Dispara alerta sonoro/visual na primeira vez que esse pedido chega
                                     if (_ultimoIdNotificado != pendente.IdPasseio)
                                     {
                                         _ultimoIdNotificado = pendente.IdPasseio;
@@ -76,14 +127,17 @@ namespace tccapp.ViewModels
                         }
                         catch { /* tenta no próximo ciclo */ }
 
-                        // 2. Atualiza GPS do petwalker a cada ~30 segundos (5 ciclos de 6s)
+                        // 2. Atualiza GPS do petwalker e o pino azul no mapa a cada ~30 segundos
                         if (contadorCiclos % 5 == 0)
                         {
                             try
                             {
                                 var loc = await MainThread.InvokeOnMainThreadAsync(ObterLocalizacaoAsync);
                                 if (loc != null)
+                                {
+                                    AtualizarPosicaoNoMapa(loc, centralizar: false);
                                     await walkerService.AtualizarLocalizacaoAsync((decimal)loc.Latitude, (decimal)loc.Longitude);
+                                }
                             }
                             catch { }
                         }
@@ -149,6 +203,7 @@ namespace tccapp.ViewModels
                 Carregando = false;
             }
         }
+
         public async Task VerificarPasseioAtivoAsync(bool voltarParaHomeSeNaoHouver = false)
         {
             try
@@ -172,7 +227,6 @@ namespace tccapp.ViewModels
                     return;
                 }
 
-                // Sem passeio ativo: se acionado pelo botão central fora da Home, volta para a Home do Petwalker
                 if (voltarParaHomeSeNaoHouver && Shell.Current.CurrentPage is not tccapp.Telas.Home.HomeViewPetWalker)
                 {
                     await Shell.Current.GoToAsync("//HomeViewPetWalker");
@@ -186,6 +240,7 @@ namespace tccapp.ViewModels
         {
             await VerificarPasseioAtivoAsync(voltarParaHomeSeNaoHouver: true);
         }
+
         [RelayCommand]
         private async Task RecusarSolicitacao()
         {
@@ -238,6 +293,7 @@ namespace tccapp.ViewModels
                         return;
                     }
 
+                    AtualizarPosicaoNoMapa(localizacao, centralizar: true);
                     await service.AtualizarLocalizacaoAsync(
                         (decimal)localizacao.Latitude,
                         (decimal)localizacao.Longitude);
@@ -260,18 +316,34 @@ namespace tccapp.ViewModels
 
         private static async Task<Location?> ObterLocalizacaoAsync()
         {
-            var status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
-            if (status != PermissionStatus.Granted)
-                return null;
+            try
+            {
+                var status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+                if (status != PermissionStatus.Granted)
+                    return new Location(-23.5143556, -46.5048505);
 
-            return await Geolocation.Default.GetLocationAsync(
-                new GeolocationRequest(GeolocationAccuracy.Best, TimeSpan.FromSeconds(10)));
+                var loc = await Geolocation.Default.GetLastKnownLocationAsync()
+                    ?? await Geolocation.Default.GetLocationAsync(
+                        new GeolocationRequest(GeolocationAccuracy.Best, TimeSpan.FromSeconds(5)));
+
+                return loc ?? new Location(-23.5143556, -46.5048505);
+            }
+            catch
+            {
+                return new Location(-23.5143556, -46.5048505);
+            }
         }
+
         [RelayCommand]
         private async Task Historico()
         {
             await Shell.Current.GoToAsync("Historico");
         }
-    }
 
+        [RelayCommand]
+        private async Task InfoConta()
+        {
+            await Shell.Current.GoToAsync("InfoConta");
+        }
+    }
 }

@@ -7,6 +7,14 @@ namespace tccapp.ViewModels
 {
     public partial class InfoContaViewModel : ObservableObject
     {
+
+        public bool EhDono => Preferences.Get("UsuarioTipo", string.Empty) != "Petwalker";
+
+        private string RotaHomeAtual =>
+            Preferences.Get("UsuarioTipo", string.Empty) == "Petwalker"
+                ? "HomePetwalker"
+                : "Home";
+
         private readonly UsuarioService _usuarioService = new();
 
         // Só exibição, não editáveis por esse endpoint
@@ -19,6 +27,9 @@ namespace tccapp.ViewModels
         // Editáveis
         [ObservableProperty]
         private string nome = string.Empty;
+
+        [ObservableProperty]
+        private string notaMedia = "0.0";
 
         [ObservableProperty]
         private string telefone = string.Empty;
@@ -88,11 +99,39 @@ namespace tccapp.ViewModels
             }
         }
 
+
+
+        public async Task CarregarNotaUsuarioAsync()
+        {
+            try
+            {
+                string cpf = Preferences.Get("UsuarioCpf", string.Empty);
+                string token = Preferences.Get("UsuarioToken", string.Empty);
+
+                if (string.IsNullOrWhiteSpace(cpf) || string.IsNullOrWhiteSpace(token))
+                    return;
+
+                double media = await _usuarioService.ObterNotaUsuarioAsync(cpf, token);
+                NotaMedia = media.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+            }
+            catch
+            {
+                NotaMedia = "0.0";
+            }
+        }
+
+
         // ---------- Voltar ----------
         [RelayCommand]
         private async Task Voltar()
         {
-            await Shell.Current.GoToAsync("Home");
+            await Shell.Current.GoToAsync(RotaHomeAtual);
+        }
+
+        [RelayCommand]
+        private async Task Home()
+        {
+            await Shell.Current.GoToAsync(RotaHomeAtual);
         }
 
         [RelayCommand]
@@ -101,11 +140,6 @@ namespace tccapp.ViewModels
             await Shell.Current.GoToAsync("CadastroPet");
         }
 
-        [RelayCommand]
-        private async Task Home()
-        {
-            await Shell.Current.GoToAsync("Home");
-        }
 
         [RelayCommand]
         private async Task InfoConta()
@@ -136,6 +170,12 @@ namespace tccapp.ViewModels
         private async Task Sair()
         {
             await Shell.Current.GoToAsync("//Inicio");
+        }
+
+        [RelayCommand]
+        private async Task Historico()
+        {
+            await Shell.Current.GoToAsync("Historico");
         }
     }
 }

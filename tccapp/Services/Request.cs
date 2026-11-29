@@ -1,119 +1,135 @@
 ﻿using Newtonsoft.Json;
 using System;
-using System.Collections.Generic;
+using System.Net;
 using System.Net.Http.Headers;
-using System.Text;
 
 namespace tccapp.Services
 {
     public class Request
     {
+        private static bool _deslogando = false;
+
+        private static void VerificarAutorizacao(HttpResponseMessage response, string serialized)
+        {
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                if (!_deslogando)
+                {
+                    _deslogando = true;
+
+                    Preferences.Remove("UsuarioToken");
+                    Preferences.Remove("UsuarioCpf");
+                    Preferences.Remove("UsuarioTipo");
+
+                    MainThread.BeginInvokeOnMainThread(async () =>
+                    {
+                        try
+                        {
+                            if (Shell.Current != null)
+                            {
+                                await Shell.Current.DisplayAlertAsync(
+                                    "Sessão encerrada",
+                                    "Este aparelho foi desconectado da sua conta.",
+                                    "OK");
+
+                                await Shell.Current.GoToAsync("//Inicio");
+                            }
+                        }
+                        finally
+                        {
+                            _deslogando = false;
+                        }
+                    });
+                }
+
+                throw new UnauthorizedAccessException("Sessão encerrada.");
+            }
+
+            if (!response.IsSuccessStatusCode)
+                throw new Exception(serialized);
+        }
+
         public async Task<int> PostReturnIntAsync<TResult>(string uri, TResult data, string token)
         {
-            HttpClient httpClient = new HttpClient();
-
-            httpClient.DefaultRequestHeaders.Authorization
-            = new AuthenticationHeaderValue("Bearer", token);
+            using HttpClient httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             var content = new StringContent(JsonConvert.SerializeObject(data));
             content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
             HttpResponseMessage response = await httpClient.PostAsync(uri, content);
 
             string serialized = await response.Content.ReadAsStringAsync();
+            VerificarAutorizacao(response, serialized);
 
-            if (response.StatusCode == System.Net.HttpStatusCode.OK)
-                return int.Parse(serialized);
-            else
-                throw new Exception(serialized);
+            return int.Parse(serialized);
         }
 
         public async Task<TResult> PostAsync<TResult>(string uri, TResult data, string token)
         {
-            HttpClient httpClient = new HttpClient();
-
-            httpClient.DefaultRequestHeaders.Authorization
-            = new AuthenticationHeaderValue("Bearer", token);
+            using HttpClient httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             var content = new StringContent(JsonConvert.SerializeObject(data));
             content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
             HttpResponseMessage response = await httpClient.PostAsync(uri, content);
             string serialized = await response.Content.ReadAsStringAsync();
-            TResult result = data;
 
-            if (response.StatusCode == System.Net.HttpStatusCode.OK)
-                result = await Task.Run(() => JsonConvert.DeserializeObject<TResult>(serialized));
-            else
-                throw new Exception(serialized);
-            return result;
+            VerificarAutorizacao(response, serialized);
+            return await Task.Run(() => JsonConvert.DeserializeObject<TResult>(serialized)!);
         }
 
-        // Variante pra quando o corpo enviado (TData, ex: um objeto anônimo com só os campos
-        // que a API pede) é diferente do tipo que volta na resposta (TResult).
         public async Task<TResult> PostAsync<TData, TResult>(string uri, TData data, string token)
         {
-            HttpClient httpClient = new HttpClient();
-
-            httpClient.DefaultRequestHeaders.Authorization
-            = new AuthenticationHeaderValue("Bearer", token);
+            using HttpClient httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             var content = new StringContent(JsonConvert.SerializeObject(data));
             content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
             HttpResponseMessage response = await httpClient.PostAsync(uri, content);
             string serialized = await response.Content.ReadAsStringAsync();
 
-            if (response.StatusCode != System.Net.HttpStatusCode.OK)
-                throw new Exception(serialized);
-
-            return await Task.Run(() => JsonConvert.DeserializeObject<TResult>(serialized));
+            VerificarAutorizacao(response, serialized);
+            return await Task.Run(() => JsonConvert.DeserializeObject<TResult>(serialized)!);
         }
 
         public async Task<TResult> GetAsync<TResult>(string uri, string token)
         {
-            HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Authorization
-                = new AuthenticationHeaderValue("Bearer", token);
+            using HttpClient httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             HttpResponseMessage response = await httpClient.GetAsync(uri);
             string serialized = await response.Content.ReadAsStringAsync();
 
-            if (response.StatusCode != System.Net.HttpStatusCode.OK)
-                throw new Exception(serialized);
-
-            TResult result = await Task.Run(() => JsonConvert.DeserializeObject<TResult>(serialized));
-            return result;
+            VerificarAutorizacao(response, serialized);
+            return await Task.Run(() => JsonConvert.DeserializeObject<TResult>(serialized)!);
         }
 
         public async Task<int> PutAsync<TResult>(string uri, TResult data, string token)
         {
-            HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Authorization
-                = new AuthenticationHeaderValue("Bearer", token);
+            using HttpClient httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             var content = new StringContent(JsonConvert.SerializeObject(data));
             content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
             HttpResponseMessage response = await httpClient.PutAsync(uri, content);
 
             string serialized = await response.Content.ReadAsStringAsync();
+            VerificarAutorizacao(response, serialized);
 
-            if (response.StatusCode == System.Net.HttpStatusCode.OK)
-                return int.Parse(serialized);
-            else
-                throw new Exception(serialized);
+            return int.Parse(serialized);
         }
 
         public async Task<TResult> PutAsync<TData, TResult>(string uri, TData data, string token)
         {
-            HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Authorization
-                = new AuthenticationHeaderValue("Bearer", token);
+            using HttpClient httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             var content = new StringContent(JsonConvert.SerializeObject(data));
             content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
             HttpResponseMessage response = await httpClient.PutAsync(uri, content);
             string serialized = await response.Content.ReadAsStringAsync();
 
-            if (response.StatusCode != System.Net.HttpStatusCode.OK)
-                throw new Exception(serialized);
+            VerificarAutorizacao(response, serialized);
 
             if (typeof(TResult) == typeof(string))
                 return (TResult)(object)serialized;
@@ -126,25 +142,23 @@ namespace tccapp.Services
 
         public async Task<int> DeleteAsync(string uri, string token)
         {
-            HttpClient httpClient = new HttpClient();
+            using HttpClient httpClient = new HttpClient();
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             HttpResponseMessage response = await httpClient.DeleteAsync(uri);
             string serialized = await response.Content.ReadAsStringAsync();
-            if (response.StatusCode == System.Net.HttpStatusCode.OK)
-                return int.Parse(serialized);
-            else
-                throw new Exception(serialized);
+
+            VerificarAutorizacao(response, serialized);
+            return int.Parse(serialized);
         }
 
         public async Task DeleteNoContentAsync(string uri, string token)
         {
-            HttpClient httpClient = new HttpClient();
+            using HttpClient httpClient = new HttpClient();
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             HttpResponseMessage response = await httpClient.DeleteAsync(uri);
             string serialized = await response.Content.ReadAsStringAsync();
 
-            if (!response.IsSuccessStatusCode)
-                throw new Exception(serialized);
+            VerificarAutorizacao(response, serialized);
         }
     }
 }

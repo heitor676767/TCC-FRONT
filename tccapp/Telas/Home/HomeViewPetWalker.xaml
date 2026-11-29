@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mapsui="clr-namespace:Mapsui.UI.Maui;assembly=Mapsui.UI.Maui"
              x:Class="tccapp.Telas.Home.HomeViewPetWalker"
              Shell.NavBarIsVisible="False"
              BackgroundColor="#304E61"
@@ -8,23 +9,20 @@
 
     <Grid RowDefinitions="Auto,*,Auto" Padding="20,40,20,15">
 
-        <!-- Cabeçalho -->
-        <VerticalStackLayout Grid.Row="0" Spacing="10" HorizontalOptions="Center" Margin="0,10,0,15">
-            <Border BackgroundColor="White"
-                    WidthRequest="76"
-                    HeightRequest="76"
-                    Stroke="Transparent"
-                    StrokeShape="RoundRectangle 38"
-                    HorizontalOptions="Center"
-                    Padding="12">
-                <Image Source="logo.png" Aspect="AspectFit" />
-            </Border>
-
+        <!-- Cabeçalho com Mapa -->
+        <VerticalStackLayout Grid.Row="0" Spacing="10" HorizontalOptions="Center" Margin="0,0,0,10">
             <Label Text="Área do Petwalker"
                    TextColor="White"
-                   FontSize="24"
+                   FontSize="22"
                    FontAttributes="Bold"
                    HorizontalOptions="Center" />
+
+            <Border Stroke="Transparent" StrokeShape="RoundRectangle 12">
+                <mapsui:MapControl x:Name="MapaPetwalker"
+                                   Map="{Binding Map}"
+                                   WidthRequest="367"
+                                   HeightRequest="211" />
+            </Border>
         </VerticalStackLayout>
 
         <!-- Área Central -->
@@ -137,7 +135,11 @@
                         <TapGestureRecognizer Command="{Binding IrParaPasseioAtivoCommand}" />
                     </Image.GestureRecognizers>
                 </Image>
-                <Image Grid.Column="2" Source="generic_avatar1.png" WidthRequest="30" HeightRequest="30" HorizontalOptions="Center" />
+                <Image Grid.Column="2" Source="generic_avatar1.png" WidthRequest="30" HeightRequest="30" HorizontalOptions="Center">
+                    <Image.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding InfoContaCommand}" />
+                    </Image.GestureRecognizers>
+                </Image>
             </Grid>
         </Border>
 

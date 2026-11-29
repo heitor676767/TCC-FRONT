@@ -74,5 +74,11 @@ namespace tccapp.Services.Usuarios
             var dto = new { Email = email, Codigo = codigo, NovaSenha = novaSenha };
             await _request.PostAsync(apiUrlBase + urlComplementar, dto, string.Empty);
         }
+
+        public async Task<double> ObterNotaUsuarioAsync(string cpf, string token)
+        {
+            string url = $"https://api-tcc-eucbhub2chhgemgy.brazilsouth-01.azurewebsites.net/Avaliacao/MediaUsuario/{cpf}";
+            return await _request.GetAsync<double>(url, token);
+        }
     }
 }
