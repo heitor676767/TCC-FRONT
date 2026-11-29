@@ -221,6 +221,115 @@
             </Border>
 
         </VerticalStackLayout>
+        <Grid IsVisible="{Binding ExibirModalAvaliacao}"
+              BackgroundColor="#88000000"
+              Padding="24"
+              ZIndex="100">
 
+            <Border BackgroundColor="White"
+                    StrokeShape="RoundRectangle 20"
+                    StrokeThickness="0"
+                    Padding="24"
+                    VerticalOptions="Center">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="0,4" Radius="12" Opacity="0.25" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="16">
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Passeio finalizado!"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="#304E61" />
+
+                        <Label Text="{Binding NomeExibicao, StringFormat='Como foi o passeio com {0}?'}"
+                               FontSize="14"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center"
+                               TextColor="#6E6E6E" />
+                    </VerticalStackLayout>
+
+                    <!-- Seletor de Estrelas (1 a 5) -->
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="12" Margin="0,4">
+                        <ImageButton Source="star.svg"
+                                     HeightRequest="38"
+                                     WidthRequest="38"
+                                     BackgroundColor="Transparent"
+                                     Command="{Binding SelecionarNotaCommand}"
+                                     CommandParameter="1" />
+                        <ImageButton Source="star.svg"
+                                     HeightRequest="38"
+                                     WidthRequest="38"
+                                     BackgroundColor="Transparent"
+                                     Command="{Binding SelecionarNotaCommand}"
+                                     CommandParameter="2" />
+                        <ImageButton Source="star.svg"
+                                     HeightRequest="38"
+                                     WidthRequest="38"
+                                     BackgroundColor="Transparent"
+                                     Command="{Binding SelecionarNotaCommand}"
+                                     CommandParameter="3" />
+                        <ImageButton Source="star.svg"
+                                     HeightRequest="38"
+                                     WidthRequest="38"
+                                     BackgroundColor="Transparent"
+                                     Command="{Binding SelecionarNotaCommand}"
+                                     CommandParameter="4" />
+                        <ImageButton Source="star.svg"
+                                     HeightRequest="38"
+                                     WidthRequest="38"
+                                     BackgroundColor="Transparent"
+                                     Command="{Binding SelecionarNotaCommand}"
+                                     CommandParameter="5" />
+                    </HorizontalStackLayout>
+
+                    <Border BackgroundColor="#F3F4F6"
+                            StrokeShape="RoundRectangle 8"
+                            StrokeThickness="0"
+                            Padding="12,6"
+                            HorizontalOptions="Center">
+                        <Label Text="{Binding NotaSelecionada, StringFormat='Nota selecionada: {0} de 5 estrelas'}"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="#304E61" />
+                    </Border>
+
+                    <Border BackgroundColor="#F9FAFB"
+                            Stroke="#E5E7EB"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="10,6">
+                        <Editor Placeholder="Conte como foi a experiência com o passeador (opcional)..."
+                                PlaceholderColor="#9CA3AF"
+                                Text="{Binding ComentarioAvaliacao}"
+                                HeightRequest="95"
+                                FontSize="14"
+                                TextColor="#212121"
+                                BackgroundColor="Transparent" />
+                    </Border>
+
+                    <VerticalStackLayout Spacing="10" Margin="0,4,0,0">
+                        <Button Text="Enviar Avaliação"
+                                Command="{Binding EnviarAvaliacaoCommand}"
+                                BackgroundColor="#2F6B8E"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                HeightRequest="48"
+                                CornerRadius="10" />
+
+                        <Button Text="Avaliar depois"
+                                Command="{Binding PularAvaliacaoCommand}"
+                                BackgroundColor="Transparent"
+                                TextColor="#6E6E6E"
+                                FontSize="14"
+                                HeightRequest="40" />
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>

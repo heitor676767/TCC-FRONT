@@ -17,6 +17,11 @@ namespace tccapp.Models
         public string Rga { get; set; } = string.Empty; // char(7), FK -> Pet.Rga
 
         public string CpfPetwalker { get; set; } = string.Empty; // char(11), FK -> PetwalkerPerfil.Cpf
+
+        public int IdPasseio { get; set; } // FK -> Passeio.IdPasseio
+
+        public int IdUsuario { get; set; } // FK -> Usuario.Id
+
         //Navegacao
         public Pet Pet { get; set; } = null!;
         public PetwalkerPerfil PetwalkerPerfil { get; set; } = null!;

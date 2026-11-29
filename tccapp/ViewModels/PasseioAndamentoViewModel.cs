@@ -14,6 +14,8 @@ using System.Globalization;
 using System.Text.Json;
 using System.Timers;
 using tccapp.Models;
+using tccapp.Services.Avaliacaoes;
+using tccapp.Services.Avaliacaoes.tccapp.Services.Avaliacoes;
 using tccapp.Services.Passeios;
 using tccapp.Services.Petwalkers;
 using Timer = System.Timers.Timer;
@@ -57,7 +59,12 @@ namespace tccapp.ViewModels
         private readonly Timer _timerContador;
         private int _ticksDesdeUltimaBusca;
         private const int IntervaloBuscaSegundos = 4;
+        private int _idPetwalker;
+        private int _idDono;
 
+        [ObservableProperty] private bool exibirModalAvaliacao;
+        [ObservableProperty] private int notaSelecionada = 5;
+        [ObservableProperty] private string comentarioAvaliacao = string.Empty;
         [ObservableProperty] private int idPasseio;
         [ObservableProperty] private string statusAtual = "Aceito";
         [ObservableProperty] private string petwalkerCpf = string.Empty;
@@ -857,6 +864,60 @@ namespace tccapp.ViewModels
         {
             _timerContador?.Stop();
             _timerContador?.Dispose();
+        }
+        [RelayCommand]
+        private async Task EnviarAvaliacaoAsync()
+        {
+            if (NotaSelecionada < 1 || NotaSelecionada > 5)
+            {
+                await Shell.Current.DisplayAlertAsync("Atenção", "Selecione uma nota de 1 a 5 estrelas.", "OK");
+                return;
+            }
+
+            try
+            {
+                Carregando = true;
+                string token = Preferences.Get("UsuarioToken", string.Empty);
+                int idUsuario = Preferences.Get("UsuarioId", 0);
+
+                var walkerService = new PetwalkerService(token);
+                var perfilWalker = await walkerService.GetPorCpfAsync(PetwalkerCpf);
+
+                var novaAvaliacao = new Avaliacao
+                {
+                    IdPasseio = IdPasseio,
+                    Nota = NotaSelecionada,
+                    Comentario = ComentarioAvaliacao
+                };
+
+                var avaliacaoService = new AvaliacaoService(token);
+                await avaliacaoService.PostAvaliacaoAsync(novaAvaliacao);
+
+                ExibirModalAvaliacao = false;
+                await Shell.Current.DisplayAlertAsync("Obrigado!", "Sua avaliação foi enviada com sucesso.", "OK");
+                await VoltarParaHomeAsync();
+            }
+            catch (Exception ex)
+            {
+                await Shell.Current.DisplayAlertAsync("Erro ao avaliar", ex.Message, "OK");
+            }
+            finally
+            {
+                Carregando = false;
+            }
+        }
+        [RelayCommand]
+        private void SelecionarNota(string nota)
+        {
+            if (int.TryParse(nota, out int valor))
+                NotaSelecionada = valor;
+        }
+
+        [RelayCommand]
+        private async Task PularAvaliacaoAsync()
+        {
+            ExibirModalAvaliacao = false;
+            await VoltarParaHomeAsync();
         }
     }
 }
