@@ -269,11 +269,6 @@
                                                FontAttributes="Bold"
                                                TextColor="#212121"
                                                VerticalOptions="Center" />
-                                        <Label Text="/ min"
-                                               FontSize="11"
-                                               TextColor="#4B5563"
-                                               VerticalOptions="End"
-                                               Margin="0,0,0,5" />
                                     </HorizontalStackLayout>
 
                                 </Grid>

@@ -65,11 +65,11 @@ namespace tccapp.ViewModels
         [ObservableProperty] private bool exibirModalAvaliacao;
         [ObservableProperty] private int notaSelecionada = 5;
         [ObservableProperty] private string comentarioAvaliacao = string.Empty;
-        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela1 = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
-        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela2 = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
-        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela3 = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
-        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela4 = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
-        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela5 = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
+        [ObservableProperty] private double opacidadeEstrela1 = 1.0;
+        [ObservableProperty] private double opacidadeEstrela2 = 1.0;
+        [ObservableProperty] private double opacidadeEstrela3 = 1.0;
+        [ObservableProperty] private double opacidadeEstrela4 = 1.0;
+        [ObservableProperty] private double opacidadeEstrela5 = 1.0;
         [ObservableProperty] private int idPasseio;
         [ObservableProperty] private string statusAtual = "Aceito";
         [ObservableProperty] private string petwalkerCpf = string.Empty;
@@ -926,14 +926,12 @@ namespace tccapp.ViewModels
             if (int.TryParse(nota, out int valor))
             {
                 NotaSelecionada = valor;
-                var dourado = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
-                var cinza = Microsoft.Maui.Graphics.Color.FromArgb("#D1D5DB");
 
-                CorEstrela1 = valor >= 1 ? dourado : cinza;
-                CorEstrela2 = valor >= 2 ? dourado : cinza;
-                CorEstrela3 = valor >= 3 ? dourado : cinza;
-                CorEstrela4 = valor >= 4 ? dourado : cinza;
-                CorEstrela5 = valor >= 5 ? dourado : cinza;
+                opacidadeEstrela1 = valor >= 1 ? 1.0 : 0.3;
+                opacidadeEstrela2 = valor >= 2 ? 1.0 : 0.3;
+                opacidadeEstrela3 = valor >= 3 ? 1.0 : 0.3;
+                opacidadeEstrela4 = valor >= 4 ? 1.0 : 0.3;
+                opacidadeEstrela5 = valor >= 5 ? 1.0 : 0.3;
             }
         }
 

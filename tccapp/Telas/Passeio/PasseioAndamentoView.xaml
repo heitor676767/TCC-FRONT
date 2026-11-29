@@ -252,37 +252,32 @@
                     </VerticalStackLayout>
 
                     <!-- Seletor de Estrelas (1 a 5) -->
-                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="12" Margin="0,4">
-                        <ImageButton Source="star.svg"
-                                     HeightRequest="38"
-                                     WidthRequest="38"
-                                     BackgroundColor="Transparent"
-                                     Command="{Binding SelecionarNotaCommand}"
-                                     CommandParameter="1" />
-                        <ImageButton Source="star.svg"
-                                     HeightRequest="38"
-                                     WidthRequest="38"
-                                     BackgroundColor="Transparent"
-                                     Command="{Binding SelecionarNotaCommand}"
-                                     CommandParameter="2" />
-                        <ImageButton Source="star.svg"
-                                     HeightRequest="38"
-                                     WidthRequest="38"
-                                     BackgroundColor="Transparent"
-                                     Command="{Binding SelecionarNotaCommand}"
-                                     CommandParameter="3" />
-                        <ImageButton Source="star.svg"
-                                     HeightRequest="38"
-                                     WidthRequest="38"
-                                     BackgroundColor="Transparent"
-                                     Command="{Binding SelecionarNotaCommand}"
-                                     CommandParameter="4" />
-                        <ImageButton Source="star.svg"
-                                     HeightRequest="38"
-                                     WidthRequest="38"
-                                     BackgroundColor="Transparent"
-                                     Command="{Binding SelecionarNotaCommand}"
-                                     CommandParameter="5" />
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="12" Margin="0,6">
+                        <Image Source="star.png" WidthRequest="36" HeightRequest="36" Aspect="AspectFit" Opacity="{Binding OpacidadeEstrela1}">
+                            <Image.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}" CommandParameter="1" />
+                            </Image.GestureRecognizers>
+                        </Image>
+                        <Image Source="star.png" WidthRequest="36" HeightRequest="36" Aspect="AspectFit" Opacity="{Binding OpacidadeEstrela2}">
+                            <Image.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}" CommandParameter="2" />
+                            </Image.GestureRecognizers>
+                        </Image>
+                        <Image Source="star.png" WidthRequest="36" HeightRequest="36" Aspect="AspectFit" Opacity="{Binding OpacidadeEstrela3}">
+                            <Image.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}" CommandParameter="3" />
+                            </Image.GestureRecognizers>
+                        </Image>
+                        <Image Source="star.png" WidthRequest="36" HeightRequest="36" Aspect="AspectFit" Opacity="{Binding OpacidadeEstrela4}">
+                            <Image.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}" CommandParameter="4" />
+                            </Image.GestureRecognizers>
+                        </Image>
+                        <Image Source="star.png" WidthRequest="36" HeightRequest="36" Aspect="AspectFit" Opacity="{Binding OpacidadeEstrela5}">
+                            <Image.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}" CommandParameter="5" />
+                            </Image.GestureRecognizers>
+                        </Image>
                     </HorizontalStackLayout>
 
                     <Border BackgroundColor="#F3F4F6"
