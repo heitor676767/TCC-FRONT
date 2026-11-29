@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:tccapp.ViewModels"
+             xmlns:models="clr-namespace:tccapp.Models"
+             x:Class="tccapp.Telas.Informacoes.HistoricoView"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="White"
+             Title="Histórico">
+
+    <Grid RowDefinitions="Auto,*" Padding="16,12,16,0">
+
+        <!-- Cabeçalho: Seta de voltar + Título em pílula escura -->
+        <Grid Grid.Row="0" ColumnDefinitions="40,*,40" Margin="0,4,0,14">
+            <Label Grid.Column="0"
+                   Text="←"
+                   FontSize="26"
+                   FontAttributes="Bold"
+                   TextColor="#212121"
+                   VerticalOptions="Center"
+                   HorizontalOptions="Start">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding VoltarCommand}" />
+                </Label.GestureRecognizers>
+            </Label>
+
+            <Border Grid.Column="1"
+                    BackgroundColor="#2D4A5B"
+                    StrokeShape="RoundRectangle 20"
+                    StrokeThickness="0"
+                    Padding="28,8"
+                    HorizontalOptions="Center">
+                <Label Text="Histórico"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="White"
+                       HorizontalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <!-- Conteúdo rolável: Calendário + Busca + Lista de Passeios -->
+        <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Never">
+            <VerticalStackLayout Spacing="14" Padding="0,0,0,24">
+
+                <!-- Card do Calendário -->
+                <Border BackgroundColor="White"
+                        Stroke="#E5E7EB"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="14,12">
+                    <VerticalStackLayout Spacing="10">
+
+                        <!-- Navegação Mês / Ano -->
+                        <Grid ColumnDefinitions="36,*,Auto,Auto,*,36" ColumnSpacing="8">
+                            <Label Grid.Column="0"
+                                   Text="&lt;"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="#212121"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding MesAnteriorCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+
+                            <!-- Seletor Mês -->
+                            <Border Grid.Column="2"
+                                    Stroke="#D1D5DB"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="10,4">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelecionarMesDropdownCommand}" />
+                                </Border.GestureRecognizers>
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="{Binding MesSelecionadoTexto}" FontSize="13" TextColor="#212121" />
+                                    <Label Text="⌄" FontSize="12" TextColor="#212121" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </Border>
+
+                            <!-- Seletor Ano -->
+                            <Border Grid.Column="3"
+                                    Stroke="#D1D5DB"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="10,4">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelecionarAnoDropdownCommand}" />
+                                </Border.GestureRecognizers>
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="{Binding AnoSelecionadoTexto}" FontSize="13" TextColor="#212121" />
+                                    <Label Text="⌄" FontSize="12" TextColor="#212121" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </Border>
+
+                            <Label Grid.Column="5"
+                                   Text="&gt;"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="#212121"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ProximoMesCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+
+                        <!-- Cabeçalho Dias da Semana -->
+                        <Grid ColumnDefinitions="*,*,*,*,*,*,*" Margin="0,4,0,0">
+                            <Label Grid.Column="0" Text="Su" FontSize="12" TextColor="#9CA3AF" HorizontalOptions="Center" />
+                            <Label Grid.Column="1" Text="Mo" FontSize="12" TextColor="#9CA3AF" HorizontalOptions="Center" />
+                            <Label Grid.Column="2" Text="Tu" FontSize="12" TextColor="#9CA3AF" HorizontalOptions="Center" />
+                            <Label Grid.Column="3" Text="We" FontSize="12" TextColor="#9CA3AF" HorizontalOptions="Center" />
+                            <Label Grid.Column="4" Text="Th" FontSize="12" TextColor="#9CA3AF" HorizontalOptions="Center" />
+                            <Label Grid.Column="5" Text="Fr" FontSize="12" TextColor="#9CA3AF" HorizontalOptions="Center" />
+                            <Label Grid.Column="6" Text="Sa" FontSize="12" TextColor="#9CA3AF" HorizontalOptions="Center" />
+                        </Grid>
+
+                        <!-- Grade de Dias Clicáveis -->
+                        <CollectionView ItemsSource="{Binding DiasCalendario}"
+                                        SelectionMode="None">
+                            <CollectionView.ItemsLayout>
+                                <GridItemsLayout Orientation="Vertical" Span="7" VerticalItemSpacing="4" HorizontalItemSpacing="2" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:CalendarioDiaViewModel">
+                                    <Border BackgroundColor="{Binding CorFundo}"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 8"
+                                            HeightRequest="34"
+                                            WidthRequest="36"
+                                            HorizontalOptions="Center">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoricoViewModel}}, Path=SelecionarDiaCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{Binding NumeroTexto}"
+                                               TextColor="{Binding CorTexto}"
+                                               FontSize="14"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <!-- Status do filtro de data + botão limpar -->
+                        <Grid ColumnDefinitions="*,Auto" Margin="4,2,4,0">
+                            <Label Grid.Column="0"
+                                   Text="{Binding TextoFiltroData}"
+                                   FontSize="12"
+                                   TextColor="#6B7280"
+                                   VerticalOptions="Center" />
+
+                            <Label Grid.Column="1"
+                                   Text="Limpar"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#2D4A5B"
+                                   IsVisible="{Binding TemFiltroData}"
+                                   VerticalOptions="Center">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding LimparFiltroDataCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Barra de Busca -->
+                <Border BackgroundColor="White"
+                        Stroke="#D1D5DB"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="14,2"
+                        HeightRequest="42">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Entry Grid.Column="0"
+                               Placeholder="Buscar Profissionais/Modalidade"
+                               PlaceholderColor="#6B7280"
+                               Text="{Binding TextoBusca}"
+                               FontSize="14"
+                               TextColor="#212121"
+                               BackgroundColor="Transparent"
+                               VerticalOptions="Center" />
+                        <Label Grid.Column="1"
+                               Text="🔍"
+                               FontSize="16"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Indicador de carregamento -->
+                <ActivityIndicator IsRunning="{Binding Carregando}"
+                                   IsVisible="{Binding Carregando}"
+                                   Color="#2D4A5B"
+                                   HorizontalOptions="Center" />
+
+                <!-- Lista de Passeios Realizados -->
+                <CollectionView ItemsSource="{Binding PasseiosFiltrados}"
+                                SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="Nenhum passeio encontrado para o filtro selecionado."
+                               FontSize="14"
+                               TextColor="#6B7280"
+                               HorizontalOptions="Center"
+                               Margin="0,20" />
+                    </CollectionView.EmptyView>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:HistoricoItemViewModel">
+                            <Border BackgroundColor="#D1D5DB"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14"
+                                    Padding="12,10"
+                                    Margin="0,0,0,10">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+
+                                    <!-- Avatar à esquerda -->
+                                    <Border Grid.Column="0"
+                                            WidthRequest="44"
+                                            HeightRequest="44"
+                                            StrokeShape="RoundRectangle 22"
+                                            Stroke="#212121"
+                                            StrokeThickness="1.5"
+                                            BackgroundColor="White"
+                                            VerticalOptions="Center">
+                                        <Image Source="generic_avatar.png"
+                                               Aspect="AspectFill"
+                                               WidthRequest="38"
+                                               HeightRequest="38" />
+                                    </Border>
+
+                                    <!-- Centro: Modalidade + Nome sublinhado + Descrição -->
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="{Binding Modalidade}"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               TextColor="#212121"
+                                               HorizontalOptions="End"
+                                               Margin="0,0,8,0" />
+
+                                        <Label Text="{Binding NomeExibicao}"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextDecorations="Underline"
+                                               TextColor="#374151" />
+
+                                        <Label Text="{Binding Descricao}"
+                                               FontSize="12"
+                                               TextColor="#4B5563"
+                                               LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+
+                                    <!-- Direita: Valor -->
+                                    <HorizontalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="2">
+                                        <Label Text="R$"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               TextColor="#212121"
+                                               VerticalOptions="Start"
+                                               Margin="0,4,0,0" />
+                                        <Label Text="{Binding ValorTexto}"
+                                               FontSize="28"
+                                               FontAttributes="Bold"
+                                               TextColor="#212121"
+                                               VerticalOptions="Center" />
+                                        <Label Text="/ min"
+                                               FontSize="11"
+                                               TextColor="#4B5563"
+                                               VerticalOptions="End"
+                                               Margin="0,0,0,5" />
+                                    </HorizontalStackLayout>
+
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+</ContentPage>
