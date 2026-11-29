@@ -820,8 +820,15 @@ namespace tccapp.ViewModels
                 double duracaoContratada = Math.Max(1, _duracaoMinutos);
                 double minimoMinutos = duracaoContratada / 3.0;
 
-                DateTime inicio = _dataInicio ?? DateTime.Now;
-                double minutosDecorridos = Math.Max(0, (DateTime.Now - inicio).TotalMinutes);
+                // Normaliza _dataInicio para Local antes de subtrair de DateTime.Now
+                DateTime agora = DateTime.Now;
+                DateTime inicioLocal = _dataInicio.HasValue
+                    ? (_dataInicio.Value.Kind == DateTimeKind.Local
+                        ? _dataInicio.Value
+                        : DateTime.SpecifyKind(_dataInicio.Value, DateTimeKind.Utc).ToLocalTime())
+                    : agora;
+
+                double minutosDecorridos = Math.Max(0, (agora - inicioLocal).TotalMinutes);
                 double minutosCobraveis = Math.Min(minutosDecorridos, duracaoContratada);
 
                 bool cumpriuTempo = minutosCobraveis >= minimoMinutos;
@@ -837,11 +844,10 @@ namespace tccapp.ViewModels
 
                 string resumo = valorCobrado > 0
                     ? $"Passeio encerrado! Valor simulado cobrado: R$ {valorCobrado:F2} ({minutosCobraveis:F1} min • {_distanciaAcumuladaKm:F2} km)."
-                    : "Passeio encerrado! Sem cobrança (exige pelo menos 1/3 do tempo e 500m percorridos).";
+                    : $"Passeio encerrado! Sem cobrança ({minutosDecorridos:F1} min de {minimoMinutos:F1} min mínimos • {_distanciaAcumuladaKm:F2} km de 0,50 km mínimos).";
 
                 await Shell.Current.DisplayAlertAsync("Finalizado!", resumo, "OK");
 
-                // Abre o modal de avaliação para o Petwalker avaliar o Dono/Pet
                 ExibirModalAvaliacao = true;
             }
             catch (Exception ex)
@@ -853,7 +859,6 @@ namespace tccapp.ViewModels
                 Carregando = false;
             }
         }
-
         [RelayCommand]
         private async Task VoltarParaHomeAsync()
         {
