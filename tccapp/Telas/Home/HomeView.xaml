@@ -91,14 +91,23 @@
                                                        FontSize="12" HeightRequest="20" />
                                             </HorizontalStackLayout>
 
-                                            <Button Text="contratar"
-                                                    FontSize="11" FontAttributes="Bold"
-                                                    TextColor="White" BackgroundColor="#2F6B8E"
-                                                    CornerRadius="6" Padding="0"
-                                                    HeightRequest="30" WidthRequest="150"
-                                                    HorizontalOptions="Center"
-                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ContratarCommand}"
-                                                    CommandParameter="{Binding .}" />
+                                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" Margin="0,4,0,0">
+                                                <Button Text="Ver avaliações"
+                                                        FontSize="11" FontAttributes="Bold"
+                                                        TextColor="#2F6B8E" BackgroundColor="#EAF2F8"
+                                                        CornerRadius="6" Padding="0"
+                                                        HeightRequest="30" WidthRequest="130"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.VerAvaliacoesCommand}"
+                                                        CommandParameter="{Binding .}" />
+
+                                                <Button Text="contratar"
+                                                        FontSize="11" FontAttributes="Bold"
+                                                        TextColor="White" BackgroundColor="#2F6B8E"
+                                                        CornerRadius="6" Padding="0"
+                                                        HeightRequest="30" WidthRequest="130"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ContratarCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                            </HorizontalStackLayout>
                                         </VerticalStackLayout>
                                     </DataTemplate>
                                 </CollectionView.ItemTemplate>

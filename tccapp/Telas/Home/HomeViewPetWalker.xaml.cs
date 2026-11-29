@@ -4,25 +4,39 @@ namespace tccapp.Telas.Home;
 
 public partial class HomeViewPetWalker : ContentPage
 {
-	HomeViewPetwalkerModel viewModel;
-	public HomeViewPetWalker()
-	{
+    HomeViewPetwalkerModel viewModel;
+    private bool _sincronizandoSwitch;
 
-	
-		InitializeComponent();
+    public HomeViewPetWalker()
+    {
+        InitializeComponent();
         viewModel = new HomeViewPetwalkerModel();
-		BindingContext = viewModel;
+        BindingContext = viewModel;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
         await viewModel.IniciarMapaAsync();
+
+        _sincronizandoSwitch = true;
+        try
+        {
+            await viewModel.SincronizarDisponibilidadeAsync();
+        }
+        finally
+        {
+            _sincronizandoSwitch = false;
+        }
+
         await viewModel.VerificarPasseioAtivoAsync();
     }
 
     private async void SwitchDisponibilidade_Toggled(object sender, ToggledEventArgs e)
     {
+        if (_sincronizandoSwitch)
+            return;
+
         await viewModel.AlterarDisponibilidadeAsync(e.Value);
     }
 }

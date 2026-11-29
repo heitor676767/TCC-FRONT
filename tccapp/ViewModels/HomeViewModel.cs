@@ -606,5 +606,44 @@ namespace tccapp.ViewModels
         {
             await Shell.Current.GoToAsync("Historico");
         }
+
+        [RelayCommand]
+        private async Task VerAvaliacoes(PetwalkerPerfil petwalker)
+        {
+            if (petwalker == null)
+                return;
+
+            try
+            {
+                string token = Preferences.Get("UsuarioToken", string.Empty);
+                var service = new tccapp.Services.Avaliacaoes.tccapp.Services.Avaliacoes.AvaliacaoService(token);
+                var avaliacoes = await service.GetAvaliacoesPorPetwalkerAsync(petwalker.Cpf);
+
+                if (avaliacoes == null || avaliacoes.Count == 0)
+                {
+                    await Shell.Current.DisplayAlertAsync(
+                        petwalker.Nome,
+                        "Este petwalker ainda não possui avaliações.",
+                        "OK");
+                    return;
+                }
+
+                string resumo = string.Join("\n\n", avaliacoes.Select(a =>
+                    $"★ {a.Nota:0.0} ({a.DataPublicacao:dd/MM/yyyy})\n{(string.IsNullOrWhiteSpace(a.Comentario) ? "Sem comentário" : a.Comentario)}"));
+
+                bool querContratar = await Shell.Current.DisplayAlertAsync(
+                    $"Avaliações — {petwalker.Nome}",
+                    resumo,
+                    "Contratar agora",
+                    "Fechar");
+
+                if (querContratar)
+                    await Contratar(petwalker);
+            }
+            catch (Exception ex)
+            {
+                await Shell.Current.DisplayAlertAsync("Avaliações", $"Não foi possível carregar as avaliações: {ex.Message}", "OK");
+            }
+        }
     }
 }

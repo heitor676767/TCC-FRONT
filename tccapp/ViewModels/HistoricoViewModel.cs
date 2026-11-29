@@ -109,6 +109,21 @@ namespace tccapp.ViewModels
         }
 
         [RelayCommand]
+        private async Task Home()
+        {
+            string rotaHome = Preferences.Get("UsuarioTipo", string.Empty) == "Petwalker"
+                ? "HomePetwalker"
+                : "Home";
+            await Shell.Current.GoToAsync(rotaHome);
+        }
+
+        [RelayCommand]
+        private async Task CadastroPet() => await Shell.Current.GoToAsync("CadastroPet");
+
+        [RelayCommand]
+        private async Task InfoConta() => await Shell.Current.GoToAsync("InfoConta");
+
+        [RelayCommand]
         private void MesAnterior()
         {
             _mesAtualCalendario = _mesAtualCalendario.AddMonths(-1);
@@ -276,4 +291,5 @@ namespace tccapp.ViewModels
             PasseiosFiltrados = new ObservableCollection<HistoricoItemViewModel>(query);
         }
     }
+
 }

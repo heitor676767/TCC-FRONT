@@ -57,6 +57,30 @@ namespace tccapp.ViewModels
             AtualizarPosicaoNoMapa(loc, centralizar: true);
         }
 
+        public async Task SincronizarDisponibilidadeAsync()
+        {
+            try
+            {
+                string token = Preferences.Get("UsuarioToken", string.Empty);
+                string cpf = Preferences.Get("UsuarioCpf", string.Empty);
+                if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(cpf))
+                    return;
+
+                var service = new PetwalkerService(token);
+                var perfil = await service.GetPorCpfAsync(cpf);
+                if (perfil == null)
+                    return;
+
+                Disponivel = perfil.Disponibilidade;
+
+                if (perfil.Disponibilidade)
+                    IniciarMonitoramento(service, token);
+                else
+                    PararMonitoramento();
+            }
+            catch { }
+        }
+
         private void AtualizarPosicaoNoMapa(Location location, bool centralizar)
         {
             var (x, y) = SphericalMercator.FromLonLat(location.Longitude, location.Latitude);

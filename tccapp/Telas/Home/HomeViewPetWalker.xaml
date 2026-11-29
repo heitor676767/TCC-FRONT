@@ -42,6 +42,7 @@
                                VerticalOptions="Center" />
 
                         <Switch x:Name="SwitchDisponibilidade"
+                                IsToggled="{Binding Disponivel}"
                                 Toggled="SwitchDisponibilidade_Toggled"
                                 OnColor="#2F6B8E"
                                 ThumbColor="White"

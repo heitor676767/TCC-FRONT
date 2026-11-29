@@ -161,5 +161,8 @@ namespace tccapp.ViewModels
         {
             await Shell.Current.GoToAsync("InfoConta");
         }
+
+        [RelayCommand]
+        private async Task Historico() => await Shell.Current.GoToAsync("Historico");
     }
 }
