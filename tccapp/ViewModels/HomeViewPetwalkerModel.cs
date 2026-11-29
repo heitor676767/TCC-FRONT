@@ -267,5 +267,11 @@ namespace tccapp.ViewModels
             return await Geolocation.Default.GetLocationAsync(
                 new GeolocationRequest(GeolocationAccuracy.Best, TimeSpan.FromSeconds(10)));
         }
+        [RelayCommand]
+        private async Task Historico()
+        {
+            await Shell.Current.GoToAsync("Historico");
+        }
     }
+
 }

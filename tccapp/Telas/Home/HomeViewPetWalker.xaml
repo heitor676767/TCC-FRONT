@@ -127,7 +127,11 @@
                 StrokeShape="RoundRectangle 12"
                 HorizontalOptions="Center">
             <Grid ColumnDefinitions="*,*,*" VerticalOptions="Center" Padding="20,0">
-                <Image Grid.Column="0" Source="relogio.png" WidthRequest="30" HeightRequest="30" HorizontalOptions="Center" />
+                <Image Grid.Column="3" Source="relogio.png" WidthRequest="30" HeightRequest="30" HorizontalOptions="Center">
+                    <Image.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding HistoricoCommand}" />
+                    </Image.GestureRecognizers>
+                </Image>
                 <Image Grid.Column="2" Source="logo.png" WidthRequest="44" HeightRequest="44" HorizontalOptions="Center">
                     <Image.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding IrParaPasseioAtivoCommand}" />

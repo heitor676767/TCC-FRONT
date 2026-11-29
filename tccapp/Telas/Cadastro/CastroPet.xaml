@@ -183,7 +183,11 @@
                                         <TapGestureRecognizer Command="{Binding HomeCommand}" />
                                     </Image.GestureRecognizers>
                                 </Image>
-                                <Image Grid.Column="3" Source="relogio.png" WidthRequest="36.2" HeightRequest="35" ></Image>
+                                <Image Grid.Column="3" Source="relogio.png" WidthRequest="30" HeightRequest="30" HorizontalOptions="Center">
+                                    <Image.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding HistoricoCommand}" />
+                                    </Image.GestureRecognizers>
+                                </Image>
                                 <Image Grid.Column="4" Source="menu_hamburguer.png" WidthRequest="36.2" HeightRequest="35" ></Image>
                             </Grid>
                         </HorizontalStackLayout>

@@ -209,7 +209,7 @@
                     <Image Grid.Column="2" Source="logo.png" WidthRequest="44" HeightRequest="44" HorizontalOptions="Center" />
                     <Image Grid.Column="3" Source="relogio.png" WidthRequest="30" HeightRequest="30" HorizontalOptions="Center">
                         <Image.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding VoltarParaHomeCommand}" />
+                            <TapGestureRecognizer Command="{Binding HistoricoCommand}" />
                         </Image.GestureRecognizers>
                     </Image>
                     <Image Grid.Column="4" Source="generic_avatar1.png" WidthRequest="30" HeightRequest="30" HorizontalOptions="Center">

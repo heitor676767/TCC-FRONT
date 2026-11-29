@@ -1,11 +1,11 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mapsui;
+using Mapsui.Styles;
 using Mapsui.Extensions;
 using Mapsui.Layers;
 using Mapsui.Nts;
 using Mapsui.Projections;
-using Mapsui.Styles;
 using Mapsui.Tiling;
 using Microsoft.Maui.Devices;
 using Microsoft.Maui.Devices.Sensors;
@@ -65,6 +65,11 @@ namespace tccapp.ViewModels
         [ObservableProperty] private bool exibirModalAvaliacao;
         [ObservableProperty] private int notaSelecionada = 5;
         [ObservableProperty] private string comentarioAvaliacao = string.Empty;
+        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela1 = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
+        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela2 = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
+        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela3 = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
+        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela4 = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
+        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela5 = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
         [ObservableProperty] private int idPasseio;
         [ObservableProperty] private string statusAtual = "Aceito";
         [ObservableProperty] private string petwalkerCpf = string.Empty;
@@ -835,7 +840,9 @@ namespace tccapp.ViewModels
                     : "Passeio encerrado! Sem cobrança (exige pelo menos 1/3 do tempo e 500m percorridos).";
 
                 await Shell.Current.DisplayAlertAsync("Finalizado!", resumo, "OK");
-                await VoltarParaHomeAsync();
+
+                // Abre o modal de avaliação para o Petwalker avaliar o Dono/Pet
+                ExibirModalAvaliacao = true;
             }
             catch (Exception ex)
             {
@@ -917,7 +924,17 @@ namespace tccapp.ViewModels
         private void SelecionarNota(string nota)
         {
             if (int.TryParse(nota, out int valor))
+            {
                 NotaSelecionada = valor;
+                var dourado = Microsoft.Maui.Graphics.Color.FromArgb("#F59E0B");
+                var cinza = Microsoft.Maui.Graphics.Color.FromArgb("#D1D5DB");
+
+                CorEstrela1 = valor >= 1 ? dourado : cinza;
+                CorEstrela2 = valor >= 2 ? dourado : cinza;
+                CorEstrela3 = valor >= 3 ? dourado : cinza;
+                CorEstrela4 = valor >= 4 ? dourado : cinza;
+                CorEstrela5 = valor >= 5 ? dourado : cinza;
+            }
         }
 
         [RelayCommand]
