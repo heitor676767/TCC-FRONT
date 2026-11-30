@@ -5,7 +5,6 @@ using Mapsui.Layers;
 using Mapsui.Projections;
 using Mapsui.Styles;
 using Mapsui.Tiling;
-
 using tccapp.Models;
 using tccapp.Services;
 using tccapp.Services.Passeios;
@@ -26,7 +25,7 @@ namespace tccapp.ViewModels
         [ObservableProperty] private PasseioDto? solicitacaoAtual;
         [ObservableProperty] private string textoLocalizacao = "Localização via GPS";
 
-        private CancellationTokenSource? _envioCts;
+        private static CancellationTokenSource? _envioCts;
         private int _ultimoIdNotificado = 0;
 
         public HomeViewPetwalkerModel()
@@ -75,9 +74,15 @@ namespace tccapp.ViewModels
                 Disponivel = perfil.Disponibilidade;
 
                 if (perfil.Disponibilidade)
+                {
                     IniciarMonitoramento(service, token);
+                }
                 else
+                {
                     PararMonitoramento();
+                    TemSolicitacaoPendente = false;
+                    SolicitacaoAtual = null;
+                }
             }
             catch (Exception ex)
             {
@@ -103,7 +108,7 @@ namespace tccapp.ViewModels
 
         private void IniciarMonitoramento(PetwalkerService walkerService, string token)
         {
-            _envioCts?.Cancel();
+            PararMonitoramento();
             _envioCts = new CancellationTokenSource();
             var ct = _envioCts.Token;
             var passeioService = new PasseioService(token);
@@ -116,13 +121,23 @@ namespace tccapp.ViewModels
                 {
                     while (await timer.WaitForNextTickAsync(ct))
                     {
+                        // Para o loop se deslogou ou trocou de conta
+                        string tokenAtual = Preferences.Get("UsuarioToken", string.Empty);
+                        if (string.IsNullOrWhiteSpace(tokenAtual) || tokenAtual != token)
+                        {
+                            PararMonitoramento();
+                            break;
+                        }
+
                         contadorCiclos++;
 
                         // 1. Verifica solicitações de passeio a cada 6 segundos
                         try
                         {
                             var meusPasseios = await passeioService.GetMeusAsync();
-                            var pendente = meusPasseios?.FirstOrDefault(p => p.StatusPass == "Solicitado");
+                            var pendente = meusPasseios?
+                                .OrderByDescending(p => p.IdPasseio)
+                                .FirstOrDefault(p => p.StatusPass == "Solicitado");
 
                             if (pendente != null)
                             {
@@ -130,11 +145,15 @@ namespace tccapp.ViewModels
 
                                 await MainThread.InvokeOnMainThreadAsync(async () =>
                                 {
+                                    if (Preferences.Get("UsuarioToken", string.Empty) != token)
+                                        return;
+
                                     SolicitacaoAtual = pendente;
                                     TextoLocalizacao = localFormatado;
                                     TemSolicitacaoPendente = true;
 
-                                    if (_ultimoIdNotificado != pendente.IdPasseio)
+                                    if (_ultimoIdNotificado != pendente.IdPasseio
+                                        && Shell.Current?.CurrentPage is tccapp.Telas.Home.HomeViewPetWalker)
                                     {
                                         _ultimoIdNotificado = pendente.IdPasseio;
                                         try { Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(500)); } catch { }
@@ -156,7 +175,6 @@ namespace tccapp.ViewModels
                         }
                         catch (Exception ex)
                         {
-                            // tenta no próximo ciclo
                             Diagnostico.Log(ex, "Polling de solicitações");
                             Diagnostico.AvisarSemConexaoSeNecessario(ex);
                         }
@@ -209,12 +227,10 @@ namespace tccapp.ViewModels
             return $"Lat: {passeio.Localizacao.Latitude:F4}, Lng: {passeio.Localizacao.Longitude:F4}";
         }
 
-        private void PararMonitoramento()
+        public static void PararMonitoramento()
         {
             _envioCts?.Cancel();
             _envioCts = null;
-            TemSolicitacaoPendente = false;
-            SolicitacaoAtual = null;
         }
 
         [RelayCommand]
@@ -232,6 +248,9 @@ namespace tccapp.ViewModels
                 await passeioService.AceitarAsync(idAceito);
 
                 PararMonitoramento();
+                TemSolicitacaoPendente = false;
+                SolicitacaoAtual = null;
+
                 await Shell.Current.GoToAsync($"PasseioAndamento?idPasseio={idAceito}");
             }
             catch (Exception ex)
@@ -261,6 +280,9 @@ namespace tccapp.ViewModels
                 if (passeioAtivo != null)
                 {
                     PararMonitoramento();
+                    TemSolicitacaoPendente = false;
+                    SolicitacaoAtual = null;
+
                     if (Shell.Current.CurrentPage is not tccapp.Telas.Passeios.PasseioAndamentoView)
                         await Shell.Current.GoToAsync($"PasseioAndamento?idPasseio={passeioAtivo.IdPasseio}");
 
@@ -345,8 +367,17 @@ namespace tccapp.ViewModels
 
                 bool resultado = await service.AtualizarDisponibilidadeAsync(novoStatus);
                 Disponivel = resultado;
-                if (resultado) IniciarMonitoramento(service, token);
-                else PararMonitoramento();
+
+                if (resultado)
+                {
+                    IniciarMonitoramento(service, token);
+                }
+                else
+                {
+                    PararMonitoramento();
+                    TemSolicitacaoPendente = false;
+                    SolicitacaoAtual = null;
+                }
             }
             catch (Exception ex)
             {

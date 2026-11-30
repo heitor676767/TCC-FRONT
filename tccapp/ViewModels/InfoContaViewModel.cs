@@ -214,6 +214,8 @@ namespace tccapp.ViewModels
         [RelayCommand]
         private async Task Sair()
         {
+            tccapp.ViewModels.HomeViewPetwalkerModel.PararMonitoramento();
+
             Preferences.Remove("UsuarioToken");
             Preferences.Remove("UsuarioCpf");
             Preferences.Remove("UsuarioTipo");

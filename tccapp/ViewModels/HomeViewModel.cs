@@ -669,7 +669,7 @@ namespace tccapp.ViewModels
 
             bool confirmar = await Shell.Current.DisplayAlertAsync(
                 "Excluir pet",
-                $"Deseja realmente excluir {pet.Nome}? O histórico de passeios e avaliações desse pet também será removido.",
+                $"Deseja realmente excluir {pet.Nome}?",
                 "Sim, excluir",
                 "Cancelar");
 

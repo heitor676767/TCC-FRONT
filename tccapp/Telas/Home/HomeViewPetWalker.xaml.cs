@@ -32,6 +32,12 @@ public partial class HomeViewPetWalker : ContentPage
         await viewModel.VerificarPasseioAtivoAsync();
     }
 
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        HomeViewPetwalkerModel.PararMonitoramento();
+    }
+
     private async void SwitchDisponibilidade_Toggled(object sender, ToggledEventArgs e)
     {
         if (_sincronizandoSwitch)
