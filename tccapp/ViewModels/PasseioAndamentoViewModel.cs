@@ -70,11 +70,11 @@ namespace tccapp.ViewModels
         [ObservableProperty] private bool exibirModalAvaliacao;
         [ObservableProperty] private int notaSelecionada = 5;
         [ObservableProperty] private string comentarioAvaliacao = string.Empty;
-        [ObservableProperty] private double opacidadeEstrela1 = 1.0;
-        [ObservableProperty] private double opacidadeEstrela2 = 1.0;
-        [ObservableProperty] private double opacidadeEstrela3 = 1.0;
-        [ObservableProperty] private double opacidadeEstrela4 = 1.0;
-        [ObservableProperty] private double opacidadeEstrela5 = 1.0;
+        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela1 = Microsoft.Maui.Graphics.Color.FromArgb("#FFB300");
+        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela2 = Microsoft.Maui.Graphics.Color.FromArgb("#FFB300");
+        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela3 = Microsoft.Maui.Graphics.Color.FromArgb("#FFB300");
+        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela4 = Microsoft.Maui.Graphics.Color.FromArgb("#FFB300");
+        [ObservableProperty] private Microsoft.Maui.Graphics.Color corEstrela5 = Microsoft.Maui.Graphics.Color.FromArgb("#FFB300");
         [ObservableProperty] private int idPasseio;
         [ObservableProperty] private string statusAtual = "Aceito";
         [ObservableProperty] private string petwalkerCpf = string.Empty;
@@ -895,6 +895,7 @@ namespace tccapp.ViewModels
                 Carregando = false;
             }
         }
+
         [RelayCommand]
         private async Task VoltarParaHomeAsync()
         {
@@ -920,6 +921,7 @@ namespace tccapp.ViewModels
             _timerContador?.Stop();
             _timerContador?.Dispose();
         }
+
         [RelayCommand]
         private async Task EnviarAvaliacaoAsync()
         {
@@ -933,10 +935,6 @@ namespace tccapp.ViewModels
             {
                 Carregando = true;
                 string token = Preferences.Get("UsuarioToken", string.Empty);
-                int idUsuario = Preferences.Get("UsuarioId", 0);
-
-                var walkerService = new PetwalkerService(token);
-                var perfilWalker = await walkerService.GetPorCpfAsync(PetwalkerCpf);
 
                 var novaAvaliacao = new Avaliacao
                 {
@@ -961,18 +959,22 @@ namespace tccapp.ViewModels
                 Carregando = false;
             }
         }
+
         [RelayCommand]
         private void SelecionarNota(string nota)
         {
-            if (int.TryParse(nota, out int valor))
+            if (int.TryParse(nota, out int valor) && valor is >= 1 and <= 5)
             {
                 NotaSelecionada = valor;
 
-                opacidadeEstrela1 = valor >= 1 ? 1.0 : 0.3;
-                opacidadeEstrela2 = valor >= 2 ? 1.0 : 0.3;
-                opacidadeEstrela3 = valor >= 3 ? 1.0 : 0.3;
-                opacidadeEstrela4 = valor >= 4 ? 1.0 : 0.3;
-                opacidadeEstrela5 = valor >= 5 ? 1.0 : 0.3;
+                var amarelo = Microsoft.Maui.Graphics.Color.FromArgb("#FFB300");
+                var cinza = Microsoft.Maui.Graphics.Color.FromArgb("#D1D5DB");
+
+                CorEstrela1 = valor >= 1 ? amarelo : cinza;
+                CorEstrela2 = valor >= 2 ? amarelo : cinza;
+                CorEstrela3 = valor >= 3 ? amarelo : cinza;
+                CorEstrela4 = valor >= 4 ? amarelo : cinza;
+                CorEstrela5 = valor >= 5 ? amarelo : cinza;
             }
         }
 

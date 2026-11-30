@@ -221,6 +221,8 @@
             </Border>
 
         </VerticalStackLayout>
+
+        <!-- Modal de Avaliação -->
         <Grid IsVisible="{Binding ExibirModalAvaliacao}"
               BackgroundColor="#88000000"
               Padding="24"
@@ -253,40 +255,65 @@
 
                     <!-- Seletor de Estrelas (1 a 5) -->
                     <HorizontalStackLayout HorizontalOptions="Center" Spacing="10" Margin="0,6">
-                        <Border StrokeThickness="0" BackgroundColor="Transparent" Padding="4" Opacity="{Binding OpacidadeEstrela1}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}" CommandParameter="1" />
-                            </Border.GestureRecognizers>
-                            <Image Source="star.png" WidthRequest="34" HeightRequest="34" Aspect="AspectFit" InputTransparent="True" />
-                        </Border>
+                        <Label x:Name="Estrela1"
+                               Text="★"
+                               FontSize="40"
+                               TextColor="{Binding CorEstrela1}"
+                               Padding="4">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}"
+                                                      CommandParameter="1"
+                                                      Tapped="Estrela_Tapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
 
-                        <Border StrokeThickness="0" BackgroundColor="Transparent" Padding="4" Opacity="{Binding OpacidadeEstrela2}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}" CommandParameter="2" />
-                            </Border.GestureRecognizers>
-                            <Image Source="star.png" WidthRequest="34" HeightRequest="34" Aspect="AspectFit" InputTransparent="True" />
-                        </Border>
+                        <Label x:Name="Estrela2"
+                               Text="★"
+                               FontSize="40"
+                               TextColor="{Binding CorEstrela2}"
+                               Padding="4">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}"
+                                                      CommandParameter="2"
+                                                      Tapped="Estrela_Tapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
 
-                        <Border StrokeThickness="0" BackgroundColor="Transparent" Padding="4" Opacity="{Binding OpacidadeEstrela3}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}" CommandParameter="3" />
-                            </Border.GestureRecognizers>
-                            <Image Source="star.png" WidthRequest="34" HeightRequest="34" Aspect="AspectFit" InputTransparent="True" />
-                        </Border>
+                        <Label x:Name="Estrela3"
+                               Text="★"
+                               FontSize="40"
+                               TextColor="{Binding CorEstrela3}"
+                               Padding="4">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}"
+                                                      CommandParameter="3"
+                                                      Tapped="Estrela_Tapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
 
-                        <Border StrokeThickness="0" BackgroundColor="Transparent" Padding="4" Opacity="{Binding OpacidadeEstrela4}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}" CommandParameter="4" />
-                            </Border.GestureRecognizers>
-                            <Image Source="star.png" WidthRequest="34" HeightRequest="34" Aspect="AspectFit" InputTransparent="True" />
-                        </Border>
+                        <Label x:Name="Estrela4"
+                               Text="★"
+                               FontSize="40"
+                               TextColor="{Binding CorEstrela4}"
+                               Padding="4">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}"
+                                                      CommandParameter="4"
+                                                      Tapped="Estrela_Tapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
 
-                        <Border StrokeThickness="0" BackgroundColor="Transparent" Padding="4" Opacity="{Binding OpacidadeEstrela5}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}" CommandParameter="5" />
-                            </Border.GestureRecognizers>
-                            <Image Source="star.png" WidthRequest="34" HeightRequest="34" Aspect="AspectFit" InputTransparent="True" />
-                        </Border>
+                        <Label x:Name="Estrela5"
+                               Text="★"
+                               FontSize="40"
+                               TextColor="{Binding CorEstrela5}"
+                               Padding="4">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelecionarNotaCommand}"
+                                                      CommandParameter="5"
+                                                      Tapped="Estrela_Tapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
                     </HorizontalStackLayout>
 
                     <Border BackgroundColor="#F3F4F6"
@@ -305,7 +332,7 @@
                             StrokeThickness="1"
                             StrokeShape="RoundRectangle 12"
                             Padding="10,6">
-                        <Editor Placeholder="Conte como foi a experiência com o passeador (opcional)..."
+                        <Editor Placeholder="Conte como foi a experiência (opcional)..."
                                 PlaceholderColor="#9CA3AF"
                                 Text="{Binding ComentarioAvaliacao}"
                                 HeightRequest="95"
