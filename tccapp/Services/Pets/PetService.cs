@@ -25,5 +25,10 @@ namespace tccapp.Services.Pets
             string url = $"{apiUrlBase}/GetMeusPets?cpfDono={Uri.EscapeDataString(cpfDono)}";
             return await _request.GetAsync<ObservableCollection<Pet>>(url, _token);
         }
+
+        public async Task ExcluirPetAsync(string rga, string token)
+        {
+            await _request.DeleteNoContentAsync($"{apiUrlBase}/{Uri.EscapeDataString(rga)}", token);
+        }
     }
 }

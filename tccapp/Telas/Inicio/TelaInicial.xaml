@@ -2,7 +2,9 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="tccapp.Telas.Inicio.TelaInicial"
+             Shell.NavBarIsVisible="False"
              Title="TelaInicial">
+    
     <Grid RowDefinitions="Auto,*">
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Spacing="3" Padding="15">
@@ -97,6 +99,7 @@
                                 WidthRequest="150"
 
                                 HeightRequest="50"/>
+                    <!--
                     <HorizontalStackLayout Grid.Row="1" Spacing="2" HorizontalOptions="Center">
                         <CheckBox IsChecked="True" Color="White"/>
                         <Label Text="Mantenha conectado"
@@ -104,6 +107,7 @@
                            FontSize="14"
                            VerticalOptions="Center"/>
                     </HorizontalStackLayout>
+                    -->
                 </Grid>
                 </StackLayout>
         </Border>

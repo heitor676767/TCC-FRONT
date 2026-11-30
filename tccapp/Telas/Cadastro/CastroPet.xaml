@@ -2,13 +2,14 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="tccapp.Telas.Cadastro.CastroPet"
+             Shell.NavBarIsVisible="False"
              Title="CastroPet">
     <Grid RowDefinitions="Auto,*" RowSpacing="20">
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Spacing="3" Padding="15">
                 <HorizontalStackLayout  Spacing="10" HorizontalOptions="Center" VerticalOptions="Center">
                     <Label Text="Cadastre seu amiguinho"
-                       FontSize="48"
+                       FontSize="30"
                        FontAttributes="Bold"
                        TextColor="#1A1A1A"
                        HorizontalOptions="Center"

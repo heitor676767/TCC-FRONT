@@ -197,23 +197,31 @@
                     </Grid>
 
                     <CollectionView Grid.Row="1"
-                                    ItemsSource="{Binding MeusPets}"
-                                    EmptyView="Você ainda não cadastrou nenhum pet.">
+                ItemsSource="{Binding MeusPets}"
+                EmptyView="Você ainda não cadastrou nenhum pet.">
                         <CollectionView.ItemsLayout>
                             <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
                         </CollectionView.ItemsLayout>
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
                                 <HorizontalStackLayout Spacing="10" Padding="0,6" BackgroundColor="White">
+                                    <HorizontalStackLayout.GestureRecognizers>
+                                        <TapGestureRecognizer
+                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ExcluirPetCommand}"
+                        CommandParameter="{Binding .}" />
+                                    </HorizontalStackLayout.GestureRecognizers>
+
                                     <Image Source="pet.png" WidthRequest="36" HeightRequest="36" />
+
                                     <VerticalStackLayout VerticalOptions="Center">
                                         <Label Text="{Binding Nome}"
-                                               TextColor="Black" BackgroundColor="White"
-                                               FontSize="15" FontAttributes="Bold"
-                                               HeightRequest="22" />
+                           TextColor="Black" BackgroundColor="White"
+                           FontSize="15" FontAttributes="Bold"
+                           HeightRequest="22" />
                                         <Label Text="{Binding Rga}"
-                                               TextColor="Gray" BackgroundColor="White"
-                                               FontSize="12" HeightRequest="18" />
+                           TextColor="Black" BackgroundColor="White"
+                           FontSize="15" FontAttributes="Bold"
+                           HeightRequest="22" />
                                     </VerticalStackLayout>
                                 </HorizontalStackLayout>
                             </DataTemplate>

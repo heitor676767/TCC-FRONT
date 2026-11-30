@@ -80,5 +80,10 @@ namespace tccapp.Services.Usuarios
             string url = $"{ApiConfig.BaseUrl}/Avaliacao/MediaUsuario/{cpf}";
             return await _request.GetAsync<double>(url, token);
         }
+
+        public async Task ExcluirUsuarioAsync(string token)
+        {
+            await _request.DeleteNoContentAsync(apiUrlBase, token);
+        }
     }
 }

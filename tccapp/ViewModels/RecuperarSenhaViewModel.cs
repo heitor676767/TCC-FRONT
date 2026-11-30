@@ -1,51 +1,75 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Text;
+using tccapp.Services.Usuarios;
 
 namespace tccapp.ViewModels
 {
-    public partial class RecuperarSenhaViewModel:ObservableObject
+    [QueryProperty(nameof(Email), "email")]
+    public partial class RecuperarSenhaViewModel : ObservableObject
     {
+        private readonly UsuarioService _usuarioService = new();
+
+        [ObservableProperty]
+        private string email = string.Empty;
+
         [ObservableProperty]
         private string code = string.Empty;
+
+        [ObservableProperty]
+        private string novaSenha = string.Empty;
+
+        [ObservableProperty]
+        private string confirmarSenha = string.Empty;
+
         [ObservableProperty]
         private string errorMessage = string.Empty;
+
         public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
 
         partial void OnErrorMessageChanged(string value)
         {
             OnPropertyChanged(nameof(HasError));
         }
-        public ObservableCollection<string> Digits { get; } = new(new string[6] { "", "", "", "", "", "" });
 
-        partial void OnCodeChanged(string value)
+        private async Task MostrarErro(string mensagem)
         {
-            for (int i = 0; i < 6; i++)
-                Digits[i] = i < value.Length ? value[i].ToString() : "";
-        }
-        [RelayCommand]
-        private async Task OutroMetodo2()
-        {
-            await Shell.Current.GoToAsync("Verificar");
+            ErrorMessage = mensagem;
+            await Task.Delay(3000);
+            ErrorMessage = string.Empty;
         }
 
         [RelayCommand]
-        private async Task Verify()
+        private async Task Alterar()
         {
-            if (Code.Length != 6)
+            if (string.IsNullOrWhiteSpace(Code) || Code.Length != 6)
             {
-                ErrorMessage = "O código deve ter 6 dígitos.";
-                await Task.Delay(3000);
-                ErrorMessage = string.Empty;
+                await MostrarErro("Digite o código de 6 dígitos.");
                 return;
             }
-            ErrorMessage = string.Empty;
 
-            // lógica de verificação
+            if (string.IsNullOrWhiteSpace(NovaSenha))
+            {
+                await MostrarErro("Digite a nova senha.");
+                return;
+            }
+
+            if (NovaSenha != ConfirmarSenha)
+            {
+                await MostrarErro("As senhas não coincidem.");
+                return;
+            }
+
+            try
+            {
+                await _usuarioService.RedefinirSenhaAsync(Email, Code, NovaSenha);
+
+                await Shell.Current.DisplayAlertAsync("Sucesso", "Senha alterada com sucesso!", "OK");
+                await Shell.Current.GoToAsync("//Inicio");
+            }
+            catch (Exception ex)
+            {
+                await MostrarErro(ex.Message);
+            }
         }
     }
 }
-

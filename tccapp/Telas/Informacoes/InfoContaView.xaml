@@ -101,17 +101,19 @@
 
                         <Border HeightRequest="50" HorizontalOptions="Fill"
                                 Stroke="Transparent" StrokeShape="10" BackgroundColor="#FFFFFF">
-                            <Label Text="Sair" FontAttributes="Bold"
+                            <Label Text="Excluir conta" FontAttributes="Bold"
                                    VerticalOptions="Center" Padding="10,0,0,0"
                                    TextColor="Red"/>
                             <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SairCommand}"/>
+                                <TapGestureRecognizer Command="{Binding ExcluirCommand}"/>
                             </Border.GestureRecognizers>
                         </Border>
                     </VerticalStackLayout>
                 </Border>
 
-               
+                <Button Background="Black" Text="Sair" TextColor="Red" Command="{Binding SairCommand}">
+                    
+                </Button>
             </VerticalStackLayout>
         </ScrollView>
 
@@ -181,7 +183,7 @@
                Margin="0,-60,0,0"
                InputTransparent="True" />
 
-        <!-- Estrela + CUZAO -->
+        <!-- Estrela  -->
         <HorizontalStackLayout Grid.Row="0"
                                HorizontalOptions="End"
                                VerticalOptions="Start"

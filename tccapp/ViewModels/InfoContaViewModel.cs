@@ -99,6 +99,51 @@ namespace tccapp.ViewModels
             }
         }
 
+        [RelayCommand]
+        private async Task Excluir()
+        {
+            if (IsBusy) return;
+
+            bool confirmar = await Shell.Current.DisplayAlertAsync(
+                "Excluir conta",
+                "Tem certeza que deseja excluir sua conta permanentemente?\n\n" +
+                "Esta ação não pode ser desfeita e você perderá:\n" +
+                "• Seus dados cadastrais e perfil;\n" +
+                "• Seus pets cadastrados e avaliações;\n" +
+                "• Todo o histórico de passeios;\n" +
+                "• O acesso em todos os aparelhos conectados.",
+                "Sim, excluir",
+                "Cancelar");
+
+            if (!confirmar) return;
+
+            try
+            {
+                IsBusy = true;
+                string token = Preferences.Get("UsuarioToken", string.Empty);
+
+                await _usuarioService.ExcluirUsuarioAsync(token);
+
+                Preferences.Clear();
+
+                await Shell.Current.DisplayAlertAsync(
+                    "Conta excluída",
+                    "Sua conta e todos os dados vinculados foram removidos.",
+                    "OK");
+
+                await Shell.Current.GoToAsync("//Inicio");
+            }
+            catch (System.Exception ex)
+            {
+                await Shell.Current.DisplayAlertAsync("Erro ao excluir", ex.Message, "OK");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+
 
 
         public async Task CarregarNotaUsuarioAsync()
@@ -169,6 +214,10 @@ namespace tccapp.ViewModels
         [RelayCommand]
         private async Task Sair()
         {
+            Preferences.Remove("UsuarioToken");
+            Preferences.Remove("UsuarioCpf");
+            Preferences.Remove("UsuarioTipo");
+
             await Shell.Current.GoToAsync("//Inicio");
         }
 

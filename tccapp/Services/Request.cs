@@ -158,7 +158,9 @@ namespace tccapp.Services
         {
             if (status == HttpStatusCode.Unauthorized)
             {
-                if (!_deslogando)
+                string tokenSalvo = Preferences.Get("UsuarioToken", string.Empty);
+
+                if (!string.IsNullOrEmpty(tokenSalvo) && !_deslogando)
                 {
                     _deslogando = true;
 

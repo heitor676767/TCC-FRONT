@@ -661,5 +661,32 @@ namespace tccapp.ViewModels
                 await Shell.Current.DisplayAlertAsync("Avaliações", $"Não foi possível carregar as avaliações: {ex.Message}", "OK");
             }
         }
+
+        [RelayCommand]
+        private async Task ExcluirPet(Pet pet)
+        {
+            if (pet == null) return;
+
+            bool confirmar = await Shell.Current.DisplayAlertAsync(
+                "Excluir pet",
+                $"Deseja realmente excluir {pet.Nome}? O histórico de passeios e avaliações desse pet também será removido.",
+                "Sim, excluir",
+                "Cancelar");
+
+            if (!confirmar) return;
+
+            try
+            {
+                string token = Preferences.Get("UsuarioToken", string.Empty);
+                var petService = new PetService(token);
+
+                await petService.ExcluirPetAsync(pet.Rga, token);
+                MeusPets.Remove(pet);
+            }
+            catch (Exception ex)
+            {
+                await Shell.Current.DisplayAlertAsync("Erro ao excluir pet", ex.Message, "OK");
+            }
+        }
     }
 }
